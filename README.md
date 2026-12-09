@@ -20,3 +20,4 @@ Dự án Quản lý phòng học.
    git push -u origin feat/ten-tinh-nang
    ```
 4. Tạo Pull Request vào nhánh `main` trên GitHub để thành viên khác review và merge.
+

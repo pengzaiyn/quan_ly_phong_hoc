@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <rect width="1440" height="900" fill="#ffffff"/>
+  <!-- 02_Lich_Hoc_Phong_Hoc -->
+  <rect x="0" y="0" width="250" height="900" rx="0" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+  <rect x="16" y="16" width="218" height="48" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+  <text x="125" y="45" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">QL PHÒNG HỌC CĐVM</text>
+  <text x="16" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#64748b" text-anchor="start">VAI TRÒ: SINH VIÊN / GIẢNG VIÊN</text>
+  <rect x="16" y="110" width="218" height="40" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="30" y="135" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#ffffff" text-anchor="start">Lịch học &amp; Phòng học</text>
+  <rect x="16" y="160" width="218" height="40" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="30" y="185" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">Tra cứu phòng trống</text>
+  <rect x="16" y="210" width="218" height="40" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="30" y="235" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">Đăng ký phòng (GV)</text>
+  <rect x="16" y="260" width="218" height="40" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="30" y="285" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">Đơn đăng ký của tôi</text>
+  <rect x="16" y="310" width="218" height="40" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="30" y="335" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">Hồ sơ &amp; Đổi mật khẩu</text>
+  <rect x="250" y="0" width="1190" height="64" rx="0" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="280" y="38" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a" text-anchor="start">XEM LỊCH HỌC &amp; PHÒNG HỌC</text>
+  <rect x="1140" y="14" width="180" height="36" rx="18" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="1230" y="37" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">GV: Nguyễn Hữu Bằng</text>
+  <rect x="1332" y="14" width="88" height="36" rx="4" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="1376.0" y="37.0" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">Đăng xuất</text>
+  <rect x="280" y="90" width="1130" height="84" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="296" y="108" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#334155" text-anchor="start">Tuần / Ngày</text>
+  <rect x="296" y="116" width="200" height="38" rx="4" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="308" y="140.0" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#94a3b8" text-anchor="start">04/12/2026 - 10/12/2026</text>
+  <text x="512" y="108" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#334155" text-anchor="start">Phòng học</text>
+  <rect x="512" y="116" width="180" height="38" rx="4" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="524" y="140.0" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#94a3b8" text-anchor="start">Tất cả phòng [v]</text>
+  <text x="708" y="108" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#334155" text-anchor="start">Lớp / Môn học</text>
+  <rect x="708" y="116" width="180" height="38" rx="4" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="720" y="140.0" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#94a3b8" text-anchor="start">CNTT-K18 [v]</text>
+  <text x="904" y="108" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#334155" text-anchor="start">Giảng viên</text>
+  <rect x="904" y="116" width="200" height="38" rx="4" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="916" y="140.0" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#94a3b8" text-anchor="start">Nhập tên GV...</text>
+  <rect x="1124" y="116" width="130" height="38" rx="4" fill="#334155" stroke="#334155" stroke-width="1.5"/>
+  <text x="1189.0" y="140.0" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#ffffff" text-anchor="middle">Tìm kiếm</text>
+  <rect x="1266" y="116" width="124" height="38" rx="4" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="1328.0" y="140.0" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">Đặt lại</text>
+  <rect x="280" y="198" width="1130" height="42" rx="0" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>
+  <text x="292" y="224" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a" text-anchor="start">Ngày</text>
+  <line x1="410" y1="198" x2="410" y2="450" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="422" y="224" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a" text-anchor="start">Ca học / Giờ</text>
+  <line x1="580" y1="198" x2="580" y2="450" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="592" y="224" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a" text-anchor="start">Phòng</text>
+  <line x1="690" y1="198" x2="690" y2="450" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="702" y="224" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a" text-anchor="start">Lớp</text>
+  <line x1="820" y1="198" x2="820" y2="450" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="832" y="224" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a" text-anchor="start">Môn học</text>
+  <line x1="1070" y1="198" x2="1070" y2="450" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="1082" y="224" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a" text-anchor="start">Giảng viên</text>
+  <line x1="1270" y1="198" x2="1270" y2="450" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="1282" y="224" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a" text-anchor="start">Chi tiết</text>
+  <rect x="280" y="240" width="1130" height="42" rx="0" fill="#ffffff" stroke="#94a3b8" stroke-width="1.0"/>
+  <text x="292" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">04/12/2026</text>
+  <text x="422" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">Ca 1 (07:30-09:30)</text>
+  <text x="592" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">A201</text>
+  <text x="702" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">CNTT-18A</text>
+  <text x="832" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">Lập trình Web MVC</text>
+  <text x="1082" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">Nguyễn Hữu Bằng</text>
+  <text x="1282" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">[Xem phòng]</text>
+  <rect x="280" y="282" width="1130" height="42" rx="0" fill="#ffffff" stroke="#94a3b8" stroke-width="1.0"/>
+  <text x="292" y="308" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">04/12/2026</text>
+  <text x="422" y="308" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">Ca 2 (09:45-11:45)</text>
+  <text x="592" y="308" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">B102</text>
+  <text x="702" y="308" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">CNTT-18B</text>
+  <text x="832" y="308" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">Cơ sở dữ liệu SQL</text>
+  <text x="1082" y="308" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">Trần Văn Minh</text>
+  <text x="1282" y="308" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">[Xem phòng]</text>
+  <rect x="280" y="324" width="1130" height="42" rx="0" fill="#ffffff" stroke="#94a3b8" stroke-width="1.0"/>
+  <text x="292" y="350" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">05/12/2026</text>
+  <text x="422" y="350" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">Ca 3 (13:30-15:30)</text>
+  <text x="592" y="350" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">PM01</text>
+  <text x="702" y="350" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">TKĐH-19A</text>
+  <text x="832" y="350" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">Thực hành Đồ họa</text>
+  <text x="1082" y="350" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">Lê Thị Lan</text>
+  <text x="1282" y="350" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">[Xem phòng]</text>
+  <rect x="280" y="366" width="1130" height="42" rx="0" fill="#ffffff" stroke="#94a3b8" stroke-width="1.0"/>
+  <text x="292" y="392" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">05/12/2026</text>
+  <text x="422" y="392" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">Ca 4 (15:45-17:45)</text>
+  <text x="592" y="392" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">A305</text>
+  <text x="702" y="392" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">QTKD-18A</text>
+  <text x="832" y="392" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">Kỹ năng giao tiếp</text>
+  <text x="1082" y="392" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">Phạm Hoàng Nam</text>
+  <text x="1282" y="392" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">[Xem phòng]</text>
+  <rect x="280" y="408" width="1130" height="42" rx="0" fill="#ffffff" stroke="#94a3b8" stroke-width="1.0"/>
+  <text x="292" y="434" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">06/12/2026</text>
+  <text x="422" y="434" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">Ca 1 (07:30-09:30)</text>
+  <text x="592" y="434" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">A201</text>
+  <text x="702" y="434" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">CNTT-18A</text>
+  <text x="832" y="434" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">Kiểm thử phần mềm</text>
+  <text x="1082" y="434" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">Nguyễn Hữu Bằng</text>
+  <text x="1282" y="434" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" text-anchor="start">[Xem phòng]</text>
+  <text x="280" y="500" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">Hiển thị 1-5 / 24 bản ghi</text>
+  <rect x="1220" y="480" width="36" height="32" rx="4" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="1238.0" y="501.0" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">&lt;</text>
+  <rect x="1262" y="480" width="36" height="32" rx="4" fill="#334155" stroke="#334155" stroke-width="1.5"/>
+  <text x="1280.0" y="501.0" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#ffffff" text-anchor="middle">1</text>
+  <rect x="1304" y="480" width="36" height="32" rx="4" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="1322.0" y="501.0" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">2</text>
+  <rect x="1346" y="480" width="36" height="32" rx="4" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="1364.0" y="501.0" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">3</text>
+  <rect x="1388" y="480" width="36" height="32" rx="4" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="1406.0" y="501.0" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">&gt;</text>
+  <rect x="280" y="540" width="1130" height="160" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="300" y="570" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="start">PANEL CHI TIẾT PHÒNG HỌC (khi nhấn [Xem phòng]):</text>
+  <text x="300" y="602" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#0f172a" text-anchor="start">- Phòng A201 | Tòa nhà A - Tầng 2 | Loại: Phòng lý thuyết | Sức chứa: 45 chỗ | Trạng thái: Hoạt động</text>
+  <text x="300" y="632" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#0f172a" text-anchor="start">- Trang thiết bị: 01 Máy chiếu Epson (Tốt), 02 Điều hòa (Tốt), 01 Loa trợ giảng (Tốt), 45 Bộ bàn ghế (Tốt)</text>
+</svg>

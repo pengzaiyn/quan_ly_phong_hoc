@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <rect width="1440" height="900" fill="#ffffff"/>
+  <!-- 01_Dang_Nhap -->
+  <rect x="0" y="0" width="1440" height="900" rx="4" fill="#f8fafc" stroke="#334155" stroke-width="0"/>
+  <rect x="490" y="170" width="460" height="520" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <rect x="650" y="200" width="140" height="44" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+  <text x="720" y="227" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">LOGO CĐVM</text>
+  <text x="720" y="282" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#0f172a" text-anchor="middle">ĐĂNG NHẬP HỆ THỐNG</text>
+  <text x="720" y="306" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748b" text-anchor="middle">Quản lý phòng học trường Cao đẳng Việt Mỹ</text>
+  <text x="535" y="347" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#334155" text-anchor="start">Tên đăng nhập / Email</text>
+  <rect x="535" y="355" width="370" height="42" rx="4" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="547" y="381.0" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#94a3b8" text-anchor="start">vd: bangnh@caodangvietmy.edu.vn</text>
+  <text x="535" y="427" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#334155" text-anchor="start">Mật khẩu</text>
+  <rect x="535" y="435" width="370" height="42" rx="4" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="547" y="461.0" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#94a3b8" text-anchor="start">••••••••••••</text>
+  <rect x="535" y="498" width="18" height="18" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+  <text x="562" y="512" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#334155" text-anchor="start">Ghi nhớ đăng nhập</text>
+  <text x="905" y="512" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="end">Quên mật khẩu?</text>
+  <rect x="535" y="545" width="370" height="46" rx="4" fill="#334155" stroke="#334155" stroke-width="1.5"/>
+  <text x="720.0" y="573.0" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#ffffff" text-anchor="middle">ĐĂNG NHẬP</text>
+  <text x="720" y="640" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="middle">Ghi chú: Hệ thống tự điều hướng theo vai trò (SV / GV / Admin)</text>
+</svg>
