@@ -1,9 +1,3 @@
--- ============================================================================
--- ĐỀ TÀI 7: XÂY DỰNG ỨNG DỤNG WEB QUẢN LÝ PHÒNG HỌC TRƯỜNG CAO ĐẲNG VIỆT MỸ
--- Hệ quản trị CSDL: Microsoft SQL Server
--- Người thiết kế: Nguyễn Thị Phương Anh
--- Ghi chú: Cấu trúc và Seed Data tham chiếu theo https://lichhoc.vietmycollege.com/
--- ============================================================================
 
 IF DB_ID(N'QLPhongHoc_VietMy') IS NULL
 BEGIN
@@ -14,7 +8,7 @@ GO
 USE QLPhongHoc_VietMy;
 GO
 
--- Xóa bảng cũ nếu chạy lại script (theo thứ tự phụ thuộc khóa ngoại)
+
 IF OBJECT_ID(N'dbo.DangKyPhong', N'U') IS NOT NULL DROP TABLE dbo.DangKyPhong;
 IF OBJECT_ID(N'dbo.LichHoc', N'U') IS NOT NULL DROP TABLE dbo.LichHoc;
 IF OBJECT_ID(N'dbo.TrangThietBi', N'U') IS NOT NULL DROP TABLE dbo.TrangThietBi;
@@ -22,9 +16,7 @@ IF OBJECT_ID(N'dbo.PhongHoc', N'U') IS NOT NULL DROP TABLE dbo.PhongHoc;
 IF OBJECT_ID(N'dbo.NguoiDung', N'U') IS NOT NULL DROP TABLE dbo.NguoiDung;
 GO
 
--- ============================================================================
--- 1. BẢNG NGƯỜI DÙNG (Admin / Giảng viên / Sinh viên)
--- ============================================================================
+
 CREATE TABLE dbo.NguoiDung (
     Id          INT IDENTITY(1,1) PRIMARY KEY,
     MaSo        NVARCHAR(30)  NOT NULL UNIQUE,
@@ -37,9 +29,7 @@ CREATE TABLE dbo.NguoiDung (
 );
 GO
 
--- ============================================================================
--- 2. BẢNG PHÒNG HỌC (Gắn với Cơ sở thực tế của CĐ Việt Mỹ)
--- ============================================================================
+
 CREATE TABLE dbo.PhongHoc (
     Id        INT IDENTITY(1,1) PRIMARY KEY,
     MaPhong   NVARCHAR(50)  NOT NULL UNIQUE,
@@ -53,9 +43,7 @@ CREATE TABLE dbo.PhongHoc (
 );
 GO
 
--- ============================================================================
--- 3. BẢNG TRANG THIẾT BỊ TRONG TỪNG PHÒNG
--- ============================================================================
+
 CREATE TABLE dbo.TrangThietBi (
     Id          INT IDENTITY(1,1) PRIMARY KEY,
     PhongHocId  INT           NOT NULL,
@@ -70,9 +58,7 @@ CREATE TABLE dbo.TrangThietBi (
 );
 GO
 
--- ============================================================================
--- 4. BẢNG LỊCH HỌC TẠI CÁC PHÒNG (Khớp cấu trúc lichhoc.vietmycollege.com)
--- ============================================================================
+
 CREATE TABLE dbo.LichHoc (
     Id           INT IDENTITY(1,1) PRIMARY KEY,
     PhongHocId   INT           NOT NULL,
@@ -94,9 +80,7 @@ CREATE TABLE dbo.LichHoc (
 );
 GO
 
--- ============================================================================
--- 5. BẢNG ĐĂNG KÝ SỬ DỤNG PHÒNG HỌC (Giảng viên gửi, Admin duyệt)
--- ============================================================================
+
 CREATE TABLE dbo.DangKyPhong (
     Id           INT IDENTITY(1,1) PRIMARY KEY,
     PhongHocId   INT           NOT NULL,
@@ -127,11 +111,9 @@ CREATE INDEX IX_LichHoc_Phong_Ngay ON dbo.LichHoc (PhongHocId, NgayHoc, GioBatDa
 CREATE INDEX IX_DangKyPhong_Phong_Ngay ON dbo.DangKyPhong (PhongHocId, NgaySuDung, TrangThai);
 GO
 
--- ============================================================================
--- 6. SEED DATA MẪU (Dữ liệu thực tế tham khảo từ lichhoc.vietmycollege.com)
--- ============================================================================
 
--- 6.1. Người dùng (Mật khẩu mẫu đều là 123456 - sẽ hash bằng Identity/BCrypt khi code)
+
+
 INSERT INTO dbo.NguoiDung (MaSo, HoTen, Email, MatKhauHash, VaiTro, TrangThai) VALUES
 (N'AD001', N'Nguyễn Thị Phương Anh', N'anhntp@caodangvietmy.edu.vn', N'HASH_123456', N'Admin', 1),
 (N'GV001', N'Nguyễn Hữu Bằng',       N'bangnh@caodangvietmy.edu.vn', N'HASH_123456', N'GiangVien', 1),
@@ -142,7 +124,7 @@ INSERT INTO dbo.NguoiDung (MaSo, HoTen, Email, MatKhauHash, VaiTro, TrangThai) V
 (N'SV001', N'Nguyễn Ngọc Đạt',       N'datnn@caodangvietmy.edu.vn', N'HASH_123456', N'SinhVien', 1);
 GO
 
--- 6.2. Phòng học theo 4 Cơ sở của CĐ Việt Mỹ
+
 INSERT INTO dbo.PhongHoc (MaPhong, TenPhong, CoSo, LoaiPhong, SucChua, TrangThai, MoTa) VALUES
 (N'P.101 - PD',    N'Phòng 101 Phúc Diễn',     N'Phúc diễn', N'Lý thuyết',  45, N'HoatDong', N'Cơ sở Phúc Diễn - Tầng 1'),
 (N'P.102 - PD',    N'Phòng 102 Phúc Diễn',     N'Phúc diễn', N'Lý thuyết',  45, N'HoatDong', N'Cơ sở Phúc Diễn - Tầng 1'),
@@ -158,7 +140,7 @@ INSERT INTO dbo.PhongHoc (MaPhong, TenPhong, CoSo, LoaiPhong, SucChua, TrangThai
 (N'Online',        N'Phòng học trực tuyến',    N'Online',    N'Online',     100, N'HoatDong', N'Học qua Zoom / Google Meet');
 GO
 
--- 6.3. Trang thiết bị trong từng phòng
+
 INSERT INTO dbo.TrangThietBi (PhongHocId, TenThietBi, SoLuong, TinhTrang, GhiChu) VALUES
 (1, N'Máy chiếu Epson',             1,  N'Tot',         N'Hoạt động ổn định'),
 (1, N'Điều hòa Daikin 18000BTU',    2,  N'Tot',         NULL),
@@ -170,7 +152,6 @@ INSERT INTO dbo.TrangThietBi (PhongHocId, TenThietBi, SoLuong, TinhTrang, GhiChu
 (10,N'Hệ thống âm thanh hội trường',1,  N'Tot',         N'Gồm 4 micro không dây');
 GO
 
--- 6.4. Lịch học mẫu (trích xuất từ ngày 04/12/2026 trên lichhoc.vietmycollege.com)
 INSERT INTO dbo.LichHoc (PhongHocId, GiangVienId, TenGiangVien, NgayHoc, Buoi, GioBatDau, GioKetThuc, TenLop, MonHoc, GhiChu, NguoiTaoId) VALUES
 (2,  NULL, N'Lê Trạch Trưởng',   '2026-12-04', N'Sáng',  '07:30', '11:30', N'CNOT K25 -01 + CNOT K23A',  N'Thực tập môi trường sản xuất',               NULL,                        1),
 (7,  3,    N'Nguyễn Thu Hằng',   '2026-12-04', N'Sáng',  '07:30', '11:30', N'UDPM23A-01,UDPM23A-02',     N'Thực hành triển khai và đào tạo phần mềm',  NULL,                        1),
@@ -184,7 +165,7 @@ INSERT INTO dbo.LichHoc (PhongHocId, GiangVienId, TenGiangVien, NgayHoc, Buoi, G
 (12, NULL, N'Hoàng Phúc Trình',  '2026-12-04', N'Tối',   '18:30', '21:30', N'CNOT26-01LT',               N'Hệ thống điện - điện tử ô tô',              N'Dạy bù ngày 18/11',        1);
 GO
 
--- 6.5. Đơn đăng ký sử dụng phòng mẫu
+
 INSERT INTO dbo.DangKyPhong (PhongHocId, GiangVienId, NgaySuDung, Buoi, GioBatDau, GioKetThuc, TenLop, MonHoc, LyDo, GhiChu, TrangThai, LyDoTuChoi, NguoiDuyetId, NgayDuyet) VALUES
 (3, 2, '2026-12-08', N'Chiều', '13:30', '16:30', N'UDPM23A-01', N'Thực hành triển khai và đào tạo phần mềm', N'Hướng dẫn đồ án nhóm 7',     N'Cần máy chiếu', N'ChoDuyet', NULL, NULL, NULL),
 (7, 3, '2026-12-09', N'Chiều', '13:30', '17:00', N'UDPM23A-02', N'Thực hành triển khai và đào tạo phần mềm', N'Chấm tiến độ giai đoạn 2',   NULL,             N'DaDuyet',  NULL, 1,    GETDATE()),
