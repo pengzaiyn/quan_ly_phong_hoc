@@ -1,0 +1,63 @@
+@model QLPhongHoc_VietMy.Models.DangKyPhong
+@{
+    ViewData["Title"] = "Đăng ký sử dụng phòng học";
+    var phongs = ViewBag.PhongHocs as List<QLPhongHoc_VietMy.Models.PhongHoc> ?? new();
+}
+
+<div class="card-clean p-4" style="max-width: 760px;">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="All" class="text-danger small mb-3"></div>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Ngày sử dụng *</label>
+                <input asp-for="NgaySuDung" type="date" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Buổi *</label>
+                <select asp-for="Buoi" class="form-select">
+                    <option value="Sáng">Sáng</option>
+                    <option value="Chiều">Chiều</option>
+                    <option value="Tối">Tối</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Phòng học *</label>
+                <select asp-for="PhongHocId" class="form-select" required>
+                    <option value="">-- Chọn phòng --</option>
+                    @foreach (var p in phongs)
+                    {
+                        <option value="@p.Id">@p.MaPhong (@(p.CoSo == "Dinhle" ? "Đinh lê" : p.CoSo) - @p.SucChua chỗ)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold small">Giờ bắt đầu *</label>
+                <input asp-for="GioBatDau" type="time" class="form-control" required />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold small">Giờ kết thúc *</label>
+                <input asp-for="GioKetThuc" type="time" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold small">Lớp / Nhóm *</label>
+                <input asp-for="TenLop" class="form-control" placeholder="vd: UDPM23A-01" required />
+            </div>
+            <div class="col-12">
+                <label class="form-label fw-semibold small">Môn học / Nội dung *</label>
+                <input asp-for="MonHoc" class="form-control" placeholder="vd: Thực hành triển khai và đào tạo phần mềm" required />
+            </div>
+            <div class="col-12">
+                <label class="form-label fw-semibold small">Lý do đăng ký *</label>
+                <input asp-for="LyDo" class="form-control" placeholder="vd: Ôn tập đồ án nhóm / Học bù / Sinh hoạt CLB" required />
+            </div>
+            <div class="col-12">
+                <label class="form-label fw-semibold small">Ghi chú thêm</label>
+                <textarea asp-for="GhiChu" rows="2" class="form-control" placeholder="Yêu cầu máy chiếu, micro... (nếu có)"></textarea>
+            </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-send me-1"></i> Gửi đăng ký</button>
+            <a asp-action="MyBookings" class="btn btn-outline-secondary">Xem đơn của tôi</a>
+        </div>
+    </form>
+</div>

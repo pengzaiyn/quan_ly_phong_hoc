@@ -1,0 +1,47 @@
+@model QLPhongHoc_VietMy.Models.TrangThietBi
+@{
+    ViewData["Title"] = "Cập nhật trang thiết bị";
+    var phongs = ViewBag.PhongHocs as List<QLPhongHoc_VietMy.Models.PhongHoc> ?? new();
+}
+
+<div class="card-clean p-4" style="max-width: 640px;">
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="All" class="text-danger small mb-3"></div>
+        <div class="row g-3">
+            <div class="col-12">
+                <label class="form-label fw-semibold small">Phòng học *</label>
+                <select asp-for="PhongHocId" class="form-select" required>
+                    @foreach (var p in phongs)
+                    {
+                        <option value="@p.Id">@p.MaPhong - @p.TenPhong</option>
+                    }
+                </select>
+            </div>
+            <div class="col-12">
+                <label class="form-label fw-semibold small">Tên thiết bị *</label>
+                <input asp-for="TenThietBi" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold small">Số lượng *</label>
+                <input asp-for="SoLuong" type="number" min="0" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold small">Tình trạng *</label>
+                <select asp-for="TinhTrang" class="form-select">
+                    <option value="Tot">Tốt</option>
+                    <option value="DangSuaChua">Đang sửa chữa</option>
+                    <option value="Hong">Hỏng</option>
+                </select>
+            </div>
+            <div class="col-12">
+                <label class="form-label fw-semibold small">Ghi chú</label>
+                <input asp-for="GhiChu" class="form-control" />
+            </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i> Cập nhật</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+        </div>
+    </form>
+</div>

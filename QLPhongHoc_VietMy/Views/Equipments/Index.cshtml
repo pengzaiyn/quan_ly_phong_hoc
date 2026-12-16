@@ -1,0 +1,90 @@
+@model IEnumerable<QLPhongHoc_VietMy.Models.TrangThietBi>
+@{
+    ViewData["Title"] = "Quản lý trang thiết bị theo phòng";
+    var phongs = ViewBag.PhongHocs as List<QLPhongHoc_VietMy.Models.PhongHoc> ?? new();
+}
+
+<div class="card-clean p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label small fw-semibold mb-1">Phòng học</label>
+            <select name="phongHocId" class="form-select form-select-sm">
+                <option value="">-- Tất cả phòng học --</option>
+                @foreach (var p in phongs)
+                {
+                    <option value="@p.Id" selected="@(ViewBag.PhongHocId is int pid && pid == p.Id)">
+                        @p.MaPhong - @p.TenPhong (@(p.CoSo == "Dinhle" ? "Đinh lê" : p.CoSo))
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Tình trạng</label>
+            <select name="tinhTrang" class="form-select form-select-sm">
+                <option value="">-- Tất cả --</option>
+                <option value="Tot" selected="@(ViewBag.TinhTrang == "Tot")">Tốt</option>
+                <option value="DangSuaChua" selected="@(ViewBag.TinhTrang == "DangSuaChua")">Đang sửa chữa</option>
+                <option value="Hong" selected="@(ViewBag.TinhTrang == "Hong")">Hỏng</option>
+            </select>
+        </div>
+        <div class="col-md-4 d-flex gap-2 justify-content-md-end">
+            <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search"></i> Xem</button>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Đặt lại</a>
+            <a asp-action="Create" asp-route-phongHocId="@ViewBag.PhongHocId" class="btn btn-success btn-sm">
+                <i class="bi bi-plus-lg"></i> Thêm thiết bị
+            </a>
+        </div>
+    </form>
+</div>
+
+<div class="card-clean overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Phòng</th>
+                    <th>Tên thiết bị</th>
+                    <th>Số lượng</th>
+                    <th>Tình trạng</th>
+                    <th>Ghi chú</th>
+                    <th>Cập nhật</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var t in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@t.PhongHoc?.MaPhong</td>
+                        <td>@t.TenThietBi</td>
+                        <td>@t.SoLuong</td>
+                        <td>
+                            @if (t.TinhTrang == "Tot")
+                            {
+                                <span class="badge bg-success-subtle text-success">Tốt</span>
+                            }
+                            else if (t.TinhTrang == "DangSuaChua")
+                            {
+                                <span class="badge bg-warning-subtle text-warning-emphasis">Đang sửa chữa</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger-subtle text-danger">Hỏng</span>
+                            }
+                        </td>
+                        <td class="text-muted small">@(t.GhiChu ?? "--")</td>
+                        <td class="text-muted small">@t.NgayCapNhat.ToString("dd/MM/yyyy")</td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@t.Id" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-pencil"></i> Sửa
+                            </a>
+                            <form asp-action="Delete" asp-route-id="@t.Id" method="post" class="d-inline" onsubmit="return confirm('Xác nhận xóa thiết bị này?');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Xóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
