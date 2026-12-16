@@ -1,0 +1,167 @@
+@model IEnumerable<QLPhongHoc_VietMy.Models.TimetableItemViewModel>
+@{
+    var role = ViewBag.Role as string ?? "";
+    var xemTatCa = ViewBag.XemTatCa is bool b && b;
+    ViewData["Title"] = role == "GiangVien"
+        ? (xemTatCa ? "Thời khóa biểu toàn trường" : "Thời khóa biểu lịch dạy của tôi")
+        : "Thời khóa biểu lịch học";
+}
+
+<div class="card-clean p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold mb-1">Ngày</label>
+            <input type="date" name="ngay" value="@ViewBag.Ngay" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold mb-1">Cơ sở</label>
+            <select name="coSo" class="form-select form-select-sm">
+                <option value="">-- Tất cả --</option>
+                <option value="Phúc diễn" selected="@(ViewBag.CoSo == "Phúc diễn")">Phúc diễn</option>
+                <option value="Dinhle" selected="@(ViewBag.CoSo == "Dinhle")">Đinh lê</option>
+                <option value="Cầu Giấy" selected="@(ViewBag.CoSo == "Cầu Giấy")">Cầu Giấy</option>
+                <option value="Online" selected="@(ViewBag.CoSo == "Online")">Online</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold mb-1">Buổi</label>
+            <select name="buoi" class="form-select form-select-sm">
+                <option value="">-- Tất cả --</option>
+                <option value="Sáng" selected="@(ViewBag.Buoi == "Sáng")">Sáng</option>
+                <option value="Chiều" selected="@(ViewBag.Buoi == "Chiều")">Chiều</option>
+                <option value="Tối" selected="@(ViewBag.Buoi == "Tối")">Tối</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Từ khóa</label>
+            <input type="text" name="keyword" value="@ViewBag.Keyword" class="form-control form-control-sm" placeholder="Lớp, môn, giảng viên, phòng..." />
+        </div>
+        @if (role == "GiangVien")
+        {
+            <input type="hidden" name="xemTatCa" value="@(xemTatCa ? "true" : "false")" />
+        }
+        <div class="col-md-3 d-flex gap-1 justify-content-md-end flex-wrap">
+            <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search"></i> Tìm</button>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Đặt lại</a>
+            @if (role == "GiangVien")
+            {
+                <a asp-action="Index" asp-route-xemTatCa="@(!xemTatCa)" class="btn btn-outline-primary btn-sm">
+                    @(xemTatCa ? "Chỉ lịch dạy của tôi" : "Xem toàn trường")
+                </a>
+            }
+        </div>
+    </form>
+</div>
+
+<div class="card-clean overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Ngày / Buổi</th>
+                    <th>Khung giờ</th>
+                    <th>Phòng / Cơ sở</th>
+                    <th>Lớp</th>
+                    <th>Môn học</th>
+                    <th>Giảng viên</th>
+                    <th>Ghi chú</th>
+                    <th class="text-end">Phòng</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">Không tìm thấy lịch học phù hợp.</td>
+                    </tr>
+                }
+                else
+                {
+                    var idx = 0;
+                    foreach (var item in Model)
+                    {
+                        idx++;
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@item.Ngay.ToString("dd/MM/yyyy")</div>
+                                <small class="text-muted">@item.Buoi</small>
+                            </td>
+                            <td>
+                                <span class="badge bg-primary-subtle text-primary">
+                                    @item.GioBatDau.ToString(@"hh\:mm") - @item.GioKetThuc.ToString(@"hh\:mm")
+                                </span>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@item.MaPhong</div>
+                                <small class="text-muted">@(item.CoSo == "Dinhle" ? "Đinh lê" : item.CoSo)</small>
+                            </td>
+                            <td>@item.TenLop</td>
+                            <td>
+                                @item.MonHoc
+                                @if (item.Nguon == "DangKy")
+                                {
+                                    <span class="badge bg-success-subtle text-success ms-1">Đăng ký</span>
+                                }
+                            </td>
+                            <td>@item.TenGiangVien</td>
+                            <td class="text-muted small">@(item.GhiChu ?? "--")</td>
+                            <td class="text-end">
+                                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#roomModal_@idx">
+                                    <i class="bi bi-info-circle"></i> Chi tiết
+                                </button>
+                                <div class="modal fade text-start" id="roomModal_@idx" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h6 class="modal-title fw-bold">Chi tiết phòng @item.MaPhong</h6>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="mb-2"><strong>Tên phòng:</strong> @item.TenPhong</div>
+                                                <div class="mb-2"><strong>Cơ sở:</strong> @(item.CoSo == "Dinhle" ? "Đinh lê" : item.CoSo)</div>
+                                                <div class="mb-2"><strong>Sức chứa:</strong> @item.SucChua chỗ</div>
+                                                @if (!string.IsNullOrWhiteSpace(item.MoTaPhong))
+                                                {
+                                                    <div class="mb-3"><strong>Mô tả:</strong> @item.MoTaPhong</div>
+                                                }
+                                                <div class="fw-semibold mb-2">Trang thiết bị hiện có:</div>
+                                                @if (item.ThietBis.Count == 0)
+                                                {
+                                                    <div class="text-muted small">Chưa có thông tin trang thiết bị.</div>
+                                                }
+                                                else
+                                                {
+                                                    <ul class="list-group list-group-flush">
+                                                        @foreach (var tb in item.ThietBis)
+                                                        {
+                                                            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                                                <span>@tb.TenThietBi (SL: @tb.SoLuong)</span>
+                                                                @if (tb.TinhTrang == "Tot")
+                                                                {
+                                                                    <span class="badge bg-success-subtle text-success">Tốt</span>
+                                                                }
+                                                                else if (tb.TinhTrang == "DangSuaChua")
+                                                                {
+                                                                    <span class="badge bg-warning-subtle text-warning-emphasis">Đang sửa</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span class="badge bg-danger-subtle text-danger">Hỏng</span>
+                                                                }
+                                                            </li>
+                                                        }
+                                                    </ul>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+

@@ -1,0 +1,159 @@
+@model QLPhongHoc_VietMy.Models.StatisticsViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Thống kê sử dụng phòng & trang thiết bị";
+    var roomLabelsJson = JsonSerializer.Serialize(Model.LuotTheoPhong.Select(x => x.MaPhong));
+    var roomValuesJson = JsonSerializer.Serialize(Model.LuotTheoPhong.Select(x => x.TongLuot));
+}
+
+<div class="card-clean p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Kỳ thống kê</label>
+            <select name="ky" class="form-select form-select-sm">
+                <option value="tuan" selected="@(Model.Ky == "tuan")">Theo Tuần</option>
+                <option value="thang" selected="@(Model.Ky == "thang")">Theo Tháng</option>
+                <option value="nam" selected="@(Model.Ky == "nam")">Theo Năm</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Mốc thời gian</label>
+            <input type="date" name="moc" value="@Model.Moc.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-bar-chart-fill me-1"></i> Xem thống kê</button>
+        </div>
+        <div class="col-md-3 text-md-end text-muted small">
+            Khoảng: <strong>@Model.TuNgay.ToString("dd/MM/yyyy")</strong> - <strong>@Model.DenNgay.ToString("dd/MM/yyyy")</strong>
+        </div>
+    </form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card-clean p-3">
+            <div class="text-muted small fw-semibold">Tổng số phòng học</div>
+            <div class="fs-3 fw-bold text-primary mt-1">@Model.TongSoPhong phòng</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-clean p-3">
+            <div class="text-muted small fw-semibold">Tổng lượt sử dụng</div>
+            <div class="fs-3 fw-bold text-success mt-1">@Model.TongLuotSuDung lượt</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-clean p-3">
+            <div class="text-muted small fw-semibold">Phòng dùng nhiều nhất</div>
+            <div class="fs-5 fw-bold text-dark mt-2">@Model.PhongDungNhieuNhat</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-clean p-3">
+            <div class="text-muted small fw-semibold">Mục thiết bị sự cố</div>
+            <div class="fs-3 fw-bold text-danger mt-1">@Model.SoThietBiSuCo mục</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="card-clean p-3 h-100">
+            <h6 class="fw-bold mb-3">Biểu đồ tổng lượt sử dụng theo phòng học</h6>
+            <canvas id="roomUsageChart" height="120"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card-clean p-3 h-100">
+            <h6 class="fw-bold mb-3">Tình trạng trang thiết bị (theo số lượng)</h6>
+            <canvas id="equipmentChart" height="200"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="card-clean overflow-hidden">
+    <div class="p-3 border-bottom fw-bold">Danh sách trang thiết bị đang hỏng / cần sửa chữa</div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Phòng</th>
+                    <th>Tên thiết bị</th>
+                    <th>Số lượng</th>
+                    <th>Tình trạng</th>
+                    <th>Ghi chú</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.DanhSachThietBiSuCo.Count == 0)
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-3">Tất cả trang thiết bị đều đang hoạt động tốt.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var tb in Model.DanhSachThietBiSuCo)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@tb.PhongHoc?.MaPhong</td>
+                            <td>@tb.TenThietBi</td>
+                            <td>@tb.SoLuong</td>
+                            <td>
+                                @if (tb.TinhTrang == "DangSuaChua")
+                                {
+                                    <span class="badge bg-warning-subtle text-warning-emphasis">Đang sửa chữa</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger-subtle text-danger">Hỏng</span>
+                                }
+                            </td>
+                            <td class="text-muted small">@(tb.GhiChu ?? "--")</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+    new Chart(document.getElementById('roomUsageChart'), {
+        type: 'bar',
+        data: {
+            labels: @Html.Raw(roomLabelsJson),
+            datasets: [{
+                label: 'Số lượt sử dụng',
+                data: @Html.Raw(roomValuesJson),
+                backgroundColor: '#2563EB',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true, ticks: { stepSize: 1 } }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('equipmentChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Tốt', 'Đang sửa chữa', 'Hỏng'],
+            datasets: [{
+                data: [@Model.ThietBiTot, @Model.ThietBiDangSua, @Model.ThietBiHong],
+                backgroundColor: ['#22C55E', '#F59E0B', '#EF4444']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+</script>
+}
+
