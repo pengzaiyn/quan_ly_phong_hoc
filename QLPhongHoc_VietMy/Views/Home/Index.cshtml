@@ -1,0 +1,58 @@
+@using System.Security.Claims
+@{
+    ViewData["Title"] = "Tổng quan hệ thống";
+    var role = User.FindFirstValue(ClaimTypes.Role) ?? "";
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card-clean p-3">
+            <div class="text-muted small fw-semibold">Tổng số phòng học</div>
+            <div class="fs-2 fw-bold text-primary mt-1">@ViewBag.TongPhong</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-clean p-3">
+            <div class="text-muted small fw-semibold">Phòng đang hoạt động</div>
+            <div class="fs-2 fw-bold text-success mt-1">@ViewBag.PhongHoatDong</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-clean p-3">
+            <div class="text-muted small fw-semibold">Tổng lịch học đã xếp</div>
+            <div class="fs-2 fw-bold text-dark mt-1">@ViewBag.TongLichHomNay</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-clean p-3">
+            <div class="text-muted small fw-semibold">Đơn đăng ký chờ duyệt</div>
+            <div class="fs-2 fw-bold text-warning mt-1">@ViewBag.DonChoDuyet</div>
+        </div>
+    </div>
+</div>
+
+<div class="card-clean p-4">
+    <h5 class="fw-bold mb-2">Chào mừng đến với Hệ thống Quản lý Phòng học — Trường Cao đẳng Việt Mỹ</h5>
+    <p class="text-muted mb-3">
+        Sử dụng thanh menu bên trái để truy cập nhanh các chức năng theo vai trò của bạn.
+    </p>
+    @if (role == "Admin")
+    {
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Users" asp-action="Index" class="btn btn-primary btn-sm">
+                <i class="bi bi-people me-1"></i> Quản lý User
+            </a>
+            <a asp-controller="Account" asp-action="Profile" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-person-circle me-1"></i> Hồ sơ cá nhân
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Account" asp-action="Profile" class="btn btn-primary btn-sm">
+                <i class="bi bi-person-circle me-1"></i> Xem hồ sơ &amp; Đổi mật khẩu
+            </a>
+        </div>
+    }
+</div>
