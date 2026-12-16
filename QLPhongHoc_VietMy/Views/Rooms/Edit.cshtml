@@ -1,0 +1,60 @@
+@model QLPhongHoc_VietMy.Models.PhongHoc
+@{
+    ViewData["Title"] = "Cập nhật phòng học";
+}
+
+<div class="card-clean p-4" style="max-width: 680px;">
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="All" class="text-danger small mb-3"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label fw-semibold small">Mã phòng *</label>
+                <input asp-for="MaPhong" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold small">Tên phòng *</label>
+                <input asp-for="TenPhong" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Cơ sở *</label>
+                <select asp-for="CoSo" class="form-select">
+                    <option value="Phúc diễn">Phúc diễn</option>
+                    <option value="Dinhle">Đinh lê (Dinhle)</option>
+                    <option value="Cầu Giấy">Cầu Giấy</option>
+                    <option value="Online">Online</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Loại phòng *</label>
+                <select asp-for="LoaiPhong" class="form-select">
+                    <option value="Lý thuyết">Lý thuyết</option>
+                    <option value="Thực hành">Thực hành</option>
+                    <option value="Hội trường">Hội trường</option>
+                    <option value="Ngoài trời">Ngoài trời</option>
+                    <option value="Online">Online</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Sức chứa *</label>
+                <input asp-for="SucChua" type="number" min="1" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold small">Trạng thái</label>
+                <select asp-for="TrangThai" class="form-select">
+                    <option value="HoatDong">Hoạt động</option>
+                    <option value="BaoTri">Đang bảo trì</option>
+                    <option value="NgungHoatDong">Ngừng hoạt động</option>
+                </select>
+            </div>
+            <div class="col-12">
+                <label class="form-label fw-semibold small">Mô tả</label>
+                <input asp-for="MoTa" class="form-control" />
+            </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i> Cập nhật</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+        </div>
+    </form>
+</div>
