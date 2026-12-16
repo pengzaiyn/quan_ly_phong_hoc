@@ -1,0 +1,106 @@
+@model IEnumerable<QLPhongHoc_VietMy.Models.PhongHoc>
+@{
+    ViewData["Title"] = "Tra cứu phòng trống theo ngày / giờ";
+}
+
+<div class="card-clean p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold mb-1">Ngày sử dụng *</label>
+            <input type="date" name="ngay" value="@ViewBag.Ngay" class="form-control form-control-sm" required />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold mb-1">Buổi</label>
+            <select name="buoi" class="form-select form-select-sm">
+                <option value="Sáng" selected="@(ViewBag.Buoi == "Sáng")">Sáng</option>
+                <option value="Chiều" selected="@(ViewBag.Buoi == "Chiều")">Chiều</option>
+                <option value="Tối" selected="@(ViewBag.Buoi == "Tối")">Tối</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold mb-1">Từ giờ</label>
+            <input type="time" name="gioBatDau" value="@ViewBag.GioBatDau" class="form-control form-control-sm" required />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold mb-1">Đến giờ</label>
+            <input type="time" name="gioKetThuc" value="@ViewBag.GioKetThuc" class="form-control form-control-sm" required />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold mb-1">Cơ sở</label>
+            <select name="coSo" class="form-select form-select-sm">
+                <option value="">-- Tất cả --</option>
+                <option value="Phúc diễn" selected="@(ViewBag.CoSo == "Phúc diễn")">Phúc diễn</option>
+                <option value="Dinhle" selected="@(ViewBag.CoSo == "Dinhle")">Đinh lê</option>
+                <option value="Cầu Giấy" selected="@(ViewBag.CoSo == "Cầu Giấy")">Cầu Giấy</option>
+                <option value="Online" selected="@(ViewBag.CoSo == "Online")">Online</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <input type="number" name="sucChuaMin" value="@ViewBag.SucChuaMin" min="1" class="form-control form-control-sm" placeholder="Sức chứa" />
+            <button type="submit" class="btn btn-primary btn-sm text-nowrap"><i class="bi bi-search"></i> Tìm</button>
+        </div>
+    </form>
+</div>
+
+<div class="card-clean overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã phòng</th>
+                    <th>Tên phòng</th>
+                    <th>Cơ sở</th>
+                    <th>Loại phòng</th>
+                    <th>Sức chứa</th>
+                    <th>Trang thiết bị</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">Không có phòng trống trong khung giờ đã chọn.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var p in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@p.MaPhong</td>
+                            <td>@p.TenPhong</td>
+                            <td>@(p.CoSo == "Dinhle" ? "Đinh lê" : p.CoSo)</td>
+                            <td>@p.LoaiPhong</td>
+                            <td>@p.SucChua chỗ</td>
+                            <td class="small text-muted">
+                                @if (p.TrangThietBis.Count == 0)
+                                {
+                                    <span>--</span>
+                                }
+                                else
+                                {
+                                    @string.Join(", ", p.TrangThietBis.Select(t => $"{t.TenThietBi} ({t.SoLuong})"))
+                                }
+                            </td>
+                            <td class="text-end">
+                                <span class="badge bg-success-subtle text-success me-1">Còn trống</span>
+                                <a asp-controller="Bookings"
+                                   asp-action="Create"
+                                   asp-route-phongHocId="@p.Id"
+                                   asp-route-ngay="@ViewBag.Ngay"
+                                   asp-route-buoi="@ViewBag.Buoi"
+                                   asp-route-gioBatDau="@ViewBag.GioBatDau"
+                                   asp-route-gioKetThuc="@ViewBag.GioKetThuc"
+                                   class="btn btn-primary btn-sm">
+                                    Đăng ký ngay
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+

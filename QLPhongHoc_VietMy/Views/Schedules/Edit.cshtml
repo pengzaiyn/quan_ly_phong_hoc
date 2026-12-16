@@ -1,0 +1,85 @@
+@model QLPhongHoc_VietMy.Models.LichHoc
+@{
+    ViewData["Title"] = "Chỉnh sửa lịch học";
+    var phongs = ViewBag.PhongHocs as List<QLPhongHoc_VietMy.Models.PhongHoc> ?? new();
+    var gvs = ViewBag.GiangViens as List<QLPhongHoc_VietMy.Models.NguoiDung> ?? new();
+}
+
+<div class="card-clean p-4" style="max-width: 760px;">
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="All" class="text-danger small mb-3"></div>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Ngày học *</label>
+                <input asp-for="NgayHoc" type="date" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Buổi *</label>
+                <select asp-for="Buoi" class="form-select">
+                    <option value="Sáng">Sáng</option>
+                    <option value="Chiều">Chiều</option>
+                    <option value="Tối">Tối</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Phòng học *</label>
+                <select asp-for="PhongHocId" class="form-select" required>
+                    @foreach (var p in phongs)
+                    {
+                        <option value="@p.Id">@p.MaPhong (@(p.CoSo == "Dinhle" ? "Đinh lê" : p.CoSo))</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold small">Giờ bắt đầu *</label>
+                <input asp-for="GioBatDau" type="time" class="form-control" required />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold small">Giờ kết thúc *</label>
+                <input asp-for="GioKetThuc" type="time" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold small">Lớp *</label>
+                <input asp-for="TenLop" class="form-control" required />
+            </div>
+            <div class="col-12">
+                <label class="form-label fw-semibold small">Môn học *</label>
+                <input asp-for="MonHoc" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold small">Tài khoản Giảng viên (tùy chọn)</label>
+                <select asp-for="GiangVienId" id="gvSelect" class="form-select">
+                    <option value="">-- Không gắn tài khoản --</option>
+                    @foreach (var g in gvs)
+                    {
+                        <option value="@g.Id" data-name="@g.HoTen">@g.HoTen (@g.MaSo)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold small">Tên giảng viên hiển thị *</label>
+                <input asp-for="TenGiangVien" id="gvNameInput" class="form-control" required />
+            </div>
+            <div class="col-12">
+                <label class="form-label fw-semibold small">Ghi chú</label>
+                <input asp-for="GhiChu" class="form-control" />
+            </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i> Cập nhật</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+<script>
+    document.getElementById('gvSelect').addEventListener('change', function () {
+        var opt = this.options[this.selectedIndex];
+        var name = opt.getAttribute('data-name');
+        if (name) document.getElementById('gvNameInput').value = name;
+    });
+</script>
+}
+
