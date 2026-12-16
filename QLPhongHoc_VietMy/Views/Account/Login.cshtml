@@ -1,0 +1,48 @@
+@{
+    ViewData["Title"] = "Đăng nhập hệ thống";
+}
+
+<div class="min-vh-100 d-flex align-items-center justify-content-center" style="background-color: #F1F5F9;">
+    <div class="card-clean p-4 p-md-5" style="width: 100%; max-width: 440px;">
+        <div class="text-center mb-4">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary text-white mb-3" style="width: 52px; height: 52px;">
+                <i class="bi bi-building-check fs-3"></i>
+            </div>
+            <h4 class="fw-bold mb-1">ĐĂNG NHẬP HỆ THỐNG</h4>
+            <p class="text-muted small mb-0">Quản lý phòng học trường Cao đẳng Việt Mỹ</p>
+        </div>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger py-2 small">
+                <i class="bi bi-exclamation-circle me-1"></i> @ViewBag.Error
+            </div>
+        }
+
+        <form asp-action="Login" method="post">
+            <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold small">Email hoặc Mã số (SV / GV / Admin)</label>
+                <input type="text" name="username" class="form-control" placeholder="vd: anhntp@caodangvietmy.edu.vn" required autofocus />
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-semibold small">Mật khẩu</label>
+                <input type="password" name="password" class="form-control" placeholder="••••••••" required />
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 fw-semibold py-2">
+                <i class="bi bi-box-arrow-in-right me-1"></i> ĐĂNG NHẬP
+            </button>
+        </form>
+
+        <div class="mt-4 pt-3 border-top small text-muted">
+            <div class="fw-semibold mb-1">Tài khoản mẫu (mật khẩu: <code>123456</code>):</div>
+            <div>• Admin: <code>AD001</code> / <code>anhntp@caodangvietmy.edu.vn</code></div>
+            <div>• Giảng viên: <code>GV002</code> / <code>hangnt@caodangvietmy.edu.vn</code></div>
+            <div>• Sinh viên: <code>SV001</code> / <code>datnn@caodangvietmy.edu.vn</code></div>
+        </div>
+    </div>
+</div>
+
