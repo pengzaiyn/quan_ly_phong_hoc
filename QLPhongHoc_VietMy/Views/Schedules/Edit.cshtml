@@ -1,4 +1,4 @@
-@model QLPhongHoc_VietMy.Models.LichHoc
+@model QLPhongHoc_VietMy.Models.LichPhong
 @{
     ViewData["Title"] = "Chỉnh sửa lịch học";
     var phongs = ViewBag.PhongHocs as List<QLPhongHoc_VietMy.Models.PhongHoc> ?? new();
@@ -48,12 +48,12 @@
                 <input asp-for="MonHoc" class="form-control" required />
             </div>
             <div class="col-md-6">
-                <label class="form-label fw-semibold small">Tài khoản Giảng viên (tùy chọn)</label>
-                <select asp-for="GiangVienId" id="gvSelect" class="form-select">
-                    <option value="">-- Không gắn tài khoản --</option>
+                <label class="form-label fw-semibold small">Chọn nhanh Giảng viên (tùy chọn)</label>
+                <select id="gvSelect" class="form-select">
+                    <option value="">-- Nhập tay hoặc chọn nhanh --</option>
                     @foreach (var g in gvs)
                     {
-                        <option value="@g.Id" data-name="@g.HoTen">@g.HoTen (@g.MaSo)</option>
+                        <option value="@g.HoTen" data-name="@g.HoTen">@g.HoTen (@g.MaSo)</option>
                     }
                 </select>
             </div>
