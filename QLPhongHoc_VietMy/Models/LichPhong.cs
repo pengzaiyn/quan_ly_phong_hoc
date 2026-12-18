@@ -3,14 +3,14 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace QLPhongHoc_VietMy.Models;
 
-[Table("LichHoc")]
-public class LichHoc
+[Table("LichPhong")]
+public class LichPhong
 {
     public int Id { get; set; }
 
     public int PhongHocId { get; set; }
 
-    public int? GiangVienId { get; set; }
+    public int? DangKyPhongId { get; set; }
 
     [Required]
     [StringLength(120)]
@@ -21,7 +21,7 @@ public class LichHoc
 
     [Required]
     [StringLength(20)]
-    public string Buoi { get; set; } = "Sáng"; // Sáng, Chiều, Tối
+    public string Buoi { get; set; } = "Sáng";
 
     [Column(TypeName = "time(0)")]
     public TimeSpan GioBatDau { get; set; }
@@ -45,7 +45,7 @@ public class LichHoc
     public DateTime NgayTao { get; set; } = DateTime.Now;
 
     public PhongHoc? PhongHoc { get; set; }
-    public NguoiDung? GiangVien { get; set; }
+    public DangKyPhong? DangKyPhong { get; set; }
     public NguoiDung? NguoiTao { get; set; }
 }
 

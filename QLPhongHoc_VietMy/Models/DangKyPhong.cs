@@ -10,8 +10,7 @@ public class DangKyPhong
 
     public int PhongHocId { get; set; }
 
-    // Lưu Id của Sinh viên hoặc Giảng viên gửi đơn đăng ký
-    public int GiangVienId { get; set; }
+    public int NguoiDangKyId { get; set; }
 
     [Column(TypeName = "date")]
     public DateTime NgaySuDung { get; set; }
@@ -43,7 +42,7 @@ public class DangKyPhong
 
     [Required]
     [StringLength(30)]
-    public string TrangThai { get; set; } = "ChoDuyet"; // ChoDuyet, DaDuyet, TuChoi, DaHuy
+    public string TrangThai { get; set; } = "ChoDuyet";
 
     [StringLength(300)]
     public string? LyDoTuChoi { get; set; }
@@ -55,7 +54,6 @@ public class DangKyPhong
     public DateTime NgayTao { get; set; } = DateTime.Now;
 
     public PhongHoc? PhongHoc { get; set; }
-    public NguoiDung? GiangVien { get; set; }
+    public NguoiDung? NguoiDangKy { get; set; }
     public NguoiDung? NguoiDuyet { get; set; }
 }
-
