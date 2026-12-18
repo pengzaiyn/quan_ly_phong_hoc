@@ -1,4 +1,4 @@
-@model IEnumerable<QLPhongHoc_VietMy.Models.LichHoc>
+@model IEnumerable<QLPhongHoc_VietMy.Models.LichPhong>
 @{
     ViewData["Title"] = "Cập nhật lịch học tại các phòng";
     var phongs = ViewBag.PhongHocs as List<QLPhongHoc_VietMy.Models.PhongHoc> ?? new();
@@ -80,7 +80,13 @@
                             <small class="text-muted">@(l.PhongHoc?.CoSo == "Dinhle" ? "Đinh lê" : l.PhongHoc?.CoSo)</small>
                         </td>
                         <td>@l.TenLop</td>
-                        <td>@l.MonHoc</td>
+                        <td>
+                            @l.MonHoc
+                            @if (l.DangKyPhongId.HasValue)
+                            {
+                                <span class="badge bg-success-subtle text-success ms-1">Từ đơn ĐK</span>
+                            }
+                        </td>
                         <td>@l.TenGiangVien</td>
                         <td class="text-muted small">@(l.GhiChu ?? "--")</td>
                         <td class="text-end">

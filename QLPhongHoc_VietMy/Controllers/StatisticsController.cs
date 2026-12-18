@@ -42,24 +42,27 @@ public class StatisticsController : Controller
 
         var phongs = await _db.PhongHocs.OrderBy(p => p.MaPhong).ToListAsync();
 
-        var lichCounts = await _db.LichHocs
+        var lichInRange = await _db.LichPhongs
             .Where(l => l.NgayHoc >= tuNgay && l.NgayHoc <= denNgay)
-            .GroupBy(l => l.PhongHocId)
-            .Select(g => new { PhongHocId = g.Key, Count = g.Count() })
-            .ToDictionaryAsync(x => x.PhongHocId, x => x.Count);
+            .Select(l => new { l.PhongHocId, l.DangKyPhongId })
+            .ToListAsync();
 
-        var bookingCounts = await _db.DangKyPhongs
-            .Where(d => d.TrangThai == "DaDuyet" && d.NgaySuDung >= tuNgay && d.NgaySuDung <= denNgay)
-            .GroupBy(d => d.PhongHocId)
-            .Select(g => new { PhongHocId = g.Key, Count = g.Count() })
-            .ToDictionaryAsync(x => x.PhongHocId, x => x.Count);
+        var fixedCounts = lichInRange
+            .Where(x => x.DangKyPhongId == null)
+            .GroupBy(x => x.PhongHocId)
+            .ToDictionary(g => g.Key, g => g.Count());
+
+        var bookingCounts = lichInRange
+            .Where(x => x.DangKyPhongId != null)
+            .GroupBy(x => x.PhongHocId)
+            .ToDictionary(g => g.Key, g => g.Count());
 
         var roomStats = phongs.Select(p => new RoomUsageStatItem
         {
             MaPhong = p.MaPhong,
             TenPhong = p.TenPhong,
             CoSo = p.CoSo,
-            SoLuotLichHoc = lichCounts.GetValueOrDefault(p.Id, 0),
+            SoLuotLichHoc = fixedCounts.GetValueOrDefault(p.Id, 0),
             SoLuotDangKy = bookingCounts.GetValueOrDefault(p.Id, 0)
         })
         .OrderByDescending(x => x.TongLuot)
@@ -89,4 +92,3 @@ public class StatisticsController : Controller
         return View(vm);
     }
 }
-

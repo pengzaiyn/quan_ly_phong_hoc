@@ -24,41 +24,33 @@ public class TimetableController : Controller
         var userId = int.TryParse(userIdStr, out var parsed) ? parsed : 0;
         var hoTen = User.FindFirstValue(ClaimTypes.Name) ?? "";
 
-        var lichQuery = _db.LichHocs
+        var lichQuery = _db.LichPhongs
             .Include(l => l.PhongHoc)
             .ThenInclude(p => p!.TrangThietBis)
-            .AsQueryable();
-
-        var bookingQuery = _db.DangKyPhongs
-            .Include(d => d.PhongHoc)
-            .ThenInclude(p => p!.TrangThietBis)
-            .Include(d => d.GiangVien)
-            .Where(d => d.TrangThai == "DaDuyet")
+            .Include(l => l.DangKyPhong)
             .AsQueryable();
 
         if (role == "GiangVien" && !xemTatCa)
         {
-            lichQuery = lichQuery.Where(l => l.GiangVienId == userId || l.TenGiangVien == hoTen);
-            bookingQuery = bookingQuery.Where(d => d.GiangVienId == userId);
+            lichQuery = lichQuery.Where(l =>
+                l.TenGiangVien == hoTen ||
+                (l.DangKyPhong != null && l.DangKyPhong.NguoiDangKyId == userId));
         }
 
         if (ngay.HasValue)
         {
             var d = ngay.Value.Date;
             lichQuery = lichQuery.Where(l => l.NgayHoc == d);
-            bookingQuery = bookingQuery.Where(b => b.NgaySuDung == d);
         }
 
         if (!string.IsNullOrWhiteSpace(coSo))
         {
             lichQuery = lichQuery.Where(l => l.PhongHoc != null && l.PhongHoc.CoSo == coSo);
-            bookingQuery = bookingQuery.Where(b => b.PhongHoc != null && b.PhongHoc.CoSo == coSo);
         }
 
         if (!string.IsNullOrWhiteSpace(buoi))
         {
             lichQuery = lichQuery.Where(l => l.Buoi == buoi);
-            bookingQuery = bookingQuery.Where(b => b.Buoi == buoi);
         }
 
         if (!string.IsNullOrWhiteSpace(keyword))
@@ -69,16 +61,12 @@ public class TimetableController : Controller
                 l.MonHoc.Contains(k) ||
                 l.TenGiangVien.Contains(k) ||
                 (l.PhongHoc != null && l.PhongHoc.MaPhong.Contains(k)));
-
-            bookingQuery = bookingQuery.Where(b =>
-                b.TenLop.Contains(k) ||
-                b.MonHoc.Contains(k) ||
-                (b.GiangVien != null && b.GiangVien.HoTen.Contains(k)) ||
-                (b.PhongHoc != null && b.PhongHoc.MaPhong.Contains(k)));
         }
 
-        var lichList = await lichQuery.ToListAsync();
-        var bookingList = await bookingQuery.ToListAsync();
+        var lichList = await lichQuery
+            .OrderByDescending(l => l.NgayHoc)
+            .ThenBy(l => l.GioBatDau)
+            .ToListAsync();
 
         var items = lichList.Select(l => new TimetableItemViewModel
         {
@@ -97,29 +85,8 @@ public class TimetableController : Controller
             MonHoc = l.MonHoc,
             TenGiangVien = l.TenGiangVien,
             GhiChu = l.GhiChu,
-            Nguon = "LichHoc"
-        }).Concat(bookingList.Select(b => new TimetableItemViewModel
-        {
-            Ngay = b.NgaySuDung,
-            Buoi = b.Buoi,
-            GioBatDau = b.GioBatDau,
-            GioKetThuc = b.GioKetThuc,
-            PhongHocId = b.PhongHocId,
-            MaPhong = b.PhongHoc?.MaPhong ?? "",
-            TenPhong = b.PhongHoc?.TenPhong ?? "",
-            CoSo = b.PhongHoc?.CoSo ?? "",
-            SucChua = b.PhongHoc?.SucChua ?? 0,
-            MoTaPhong = b.PhongHoc?.MoTa,
-            ThietBis = b.PhongHoc?.TrangThietBis.ToList() ?? new(),
-            TenLop = b.TenLop,
-            MonHoc = b.MonHoc,
-            TenGiangVien = b.GiangVien?.HoTen ?? "",
-            GhiChu = string.IsNullOrWhiteSpace(b.GhiChu) ? $"Đăng ký: {b.LyDo}" : $"{b.LyDo} ({b.GhiChu})",
-            Nguon = "DangKy"
-        }))
-        .OrderByDescending(x => x.Ngay)
-        .ThenBy(x => x.GioBatDau)
-        .ToList();
+            Nguon = l.DangKyPhongId.HasValue ? "DangKy" : "LichPhong"
+        }).ToList();
 
         ViewBag.Role = role;
         ViewBag.Ngay = ngay?.ToString("yyyy-MM-dd");
@@ -148,17 +115,10 @@ public class TimetableController : Controller
             _ => new TimeSpan(11, 30, 0)
         };
 
-        var busyRoomIdsFromSchedule = await _db.LichHocs
+        var busyIds = (await _db.LichPhongs
             .Where(l => l.NgayHoc == targetDate && l.GioBatDau < end && start < l.GioKetThuc)
             .Select(l => l.PhongHocId)
-            .ToListAsync();
-
-        var busyRoomIdsFromBookings = await _db.DangKyPhongs
-            .Where(d => d.NgaySuDung == targetDate && d.TrangThai == "DaDuyet" && d.GioBatDau < end && start < d.GioKetThuc)
-            .Select(d => d.PhongHocId)
-            .ToListAsync();
-
-        var busyIds = busyRoomIdsFromSchedule.Concat(busyRoomIdsFromBookings).ToHashSet();
+            .ToListAsync()).ToHashSet();
 
         var query = _db.PhongHocs
             .Include(p => p.TrangThietBis)
@@ -186,4 +146,3 @@ public class TimetableController : Controller
         return View(available);
     }
 }
-

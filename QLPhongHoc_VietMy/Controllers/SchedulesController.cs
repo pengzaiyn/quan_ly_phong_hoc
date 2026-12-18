@@ -29,7 +29,7 @@ public class SchedulesController : Controller
             .ToListAsync();
     }
 
-    private async Task<string?> ValidateConflictAsync(LichHoc model, int? excludeId = null)
+    private async Task<string?> ValidateConflictAsync(LichPhong model, int? excludeId = null)
     {
         if (model.GioKetThuc <= model.GioBatDau)
             return "Giờ kết thúc phải lớn hơn giờ bắt đầu.";
@@ -38,7 +38,7 @@ public class SchedulesController : Controller
         if (room == null || room.TrangThai != "HoatDong")
             return "Phòng học hiện không hoạt động hoặc đang bảo trì.";
 
-        var roomScheduleConflict = await _db.LichHocs.FirstOrDefaultAsync(l =>
+        var roomScheduleConflict = await _db.LichPhongs.FirstOrDefaultAsync(l =>
             l.PhongHocId == model.PhongHocId &&
             l.NgayHoc == model.NgayHoc.Date &&
             (!excludeId.HasValue || l.Id != excludeId.Value) &&
@@ -48,23 +48,13 @@ public class SchedulesController : Controller
         if (roomScheduleConflict != null)
             return $"Trùng lịch phòng {room.MaPhong} với lớp {roomScheduleConflict.TenLop} ({roomScheduleConflict.GioBatDau:hh\\:mm}-{roomScheduleConflict.GioKetThuc:hh\\:mm}).";
 
-        var roomBookingConflict = await _db.DangKyPhongs.FirstOrDefaultAsync(d =>
-            d.PhongHocId == model.PhongHocId &&
-            d.NgaySuDung == model.NgayHoc.Date &&
-            d.TrangThai == "DaDuyet" &&
-            d.GioBatDau < model.GioKetThuc &&
-            model.GioBatDau < d.GioKetThuc);
-
-        if (roomBookingConflict != null)
-            return $"Trùng đơn đăng ký đã duyệt tại phòng {room.MaPhong} ({roomBookingConflict.GioBatDau:hh\\:mm}-{roomBookingConflict.GioKetThuc:hh\\:mm}).";
-
         var gvName = model.TenGiangVien.Trim();
-        var lecturerConflict = await _db.LichHocs
+        var lecturerConflict = await _db.LichPhongs
             .Include(l => l.PhongHoc)
             .FirstOrDefaultAsync(l =>
                 l.NgayHoc == model.NgayHoc.Date &&
                 (!excludeId.HasValue || l.Id != excludeId.Value) &&
-                ((model.GiangVienId.HasValue && l.GiangVienId == model.GiangVienId) || l.TenGiangVien == gvName) &&
+                l.TenGiangVien == gvName &&
                 l.GioBatDau < model.GioKetThuc &&
                 model.GioBatDau < l.GioKetThuc);
 
@@ -76,7 +66,10 @@ public class SchedulesController : Controller
 
     public async Task<IActionResult> Index(DateTime? ngay, string? coSo, string? buoi, int? phongHocId, string? keyword)
     {
-        var query = _db.LichHocs.Include(l => l.PhongHoc).AsQueryable();
+        var query = _db.LichPhongs
+            .Include(l => l.PhongHoc)
+            .Include(l => l.DangKyPhong)
+            .AsQueryable();
 
         if (ngay.HasValue)
             query = query.Where(l => l.NgayHoc == ngay.Value.Date);
@@ -115,7 +108,7 @@ public class SchedulesController : Controller
     public async Task<IActionResult> Create()
     {
         await LoadDropdownsAsync();
-        return View(new LichHoc
+        return View(new LichPhong
         {
             NgayHoc = DateTime.Today,
             Buoi = "Sáng",
@@ -126,14 +119,8 @@ public class SchedulesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(LichHoc model)
+    public async Task<IActionResult> Create(LichPhong model)
     {
-        if (model.GiangVienId.HasValue && string.IsNullOrWhiteSpace(model.TenGiangVien))
-        {
-            var gv = await _db.NguoiDungs.FindAsync(model.GiangVienId.Value);
-            if (gv != null) model.TenGiangVien = gv.HoTen;
-        }
-
         var error = await ValidateConflictAsync(model);
         if (error != null)
             ModelState.AddModelError("", error);
@@ -148,19 +135,22 @@ public class SchedulesController : Controller
         if (int.TryParse(userIdStr, out var adminId))
             model.NguoiTaoId = adminId;
 
+        model.TenGiangVien = model.TenGiangVien.Trim();
+        model.TenLop = model.TenLop.Trim();
+        model.MonHoc = model.MonHoc.Trim();
         model.NgayHoc = model.NgayHoc.Date;
         model.NgayTao = DateTime.Now;
-        _db.LichHocs.Add(model);
+        _db.LichPhongs.Add(model);
         await _db.SaveChangesAsync();
 
-        TempData["Success"] = "Đã thêm lịch học thành công.";
+        TempData["Success"] = "Đã thêm lịch phòng thành công.";
         return RedirectToAction(nameof(Index));
     }
 
     [HttpGet]
     public async Task<IActionResult> Edit(int id)
     {
-        var item = await _db.LichHocs.FindAsync(id);
+        var item = await _db.LichPhongs.FindAsync(id);
         if (item == null) return NotFound();
 
         await LoadDropdownsAsync();
@@ -169,15 +159,9 @@ public class SchedulesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, LichHoc model)
+    public async Task<IActionResult> Edit(int id, LichPhong model)
     {
         if (id != model.Id) return BadRequest();
-
-        if (model.GiangVienId.HasValue && string.IsNullOrWhiteSpace(model.TenGiangVien))
-        {
-            var gv = await _db.NguoiDungs.FindAsync(model.GiangVienId.Value);
-            if (gv != null) model.TenGiangVien = gv.HoTen;
-        }
 
         var error = await ValidateConflictAsync(model, id);
         if (error != null)
@@ -189,11 +173,10 @@ public class SchedulesController : Controller
             return View(model);
         }
 
-        var item = await _db.LichHocs.FindAsync(id);
+        var item = await _db.LichPhongs.FindAsync(id);
         if (item == null) return NotFound();
 
         item.PhongHocId = model.PhongHocId;
-        item.GiangVienId = model.GiangVienId;
         item.TenGiangVien = model.TenGiangVien.Trim();
         item.NgayHoc = model.NgayHoc.Date;
         item.Buoi = model.Buoi;
@@ -204,7 +187,7 @@ public class SchedulesController : Controller
         item.GhiChu = model.GhiChu;
 
         await _db.SaveChangesAsync();
-        TempData["Success"] = "Đã cập nhật lịch học.";
+        TempData["Success"] = "Đã cập nhật lịch phòng.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -212,13 +195,19 @@ public class SchedulesController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {
-        var item = await _db.LichHocs.FindAsync(id);
+        var item = await _db.LichPhongs.FindAsync(id);
         if (item == null) return NotFound();
 
-        _db.LichHocs.Remove(item);
+        if (item.DangKyPhongId.HasValue)
+        {
+            var booking = await _db.DangKyPhongs.FindAsync(item.DangKyPhongId.Value);
+            if (booking != null && booking.TrangThai == "DaDuyet")
+                booking.TrangThai = "DaHuy";
+        }
+
+        _db.LichPhongs.Remove(item);
         await _db.SaveChangesAsync();
-        TempData["Success"] = "Đã xóa lịch học.";
+        TempData["Success"] = "Đã xóa lịch phòng.";
         return RedirectToAction(nameof(Index));
     }
 }
-
