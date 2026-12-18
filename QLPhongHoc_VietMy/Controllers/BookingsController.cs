@@ -23,26 +23,13 @@ public class BookingsController : Controller
         return int.TryParse(idStr, out var id) ? id : 0;
     }
 
-    private async Task<bool> IsRoomBusyAsync(int phongHocId, DateTime ngay, TimeSpan start, TimeSpan end, int? excludeBookingId = null)
+    private async Task<bool> IsRoomBusyAsync(int phongHocId, DateTime ngay, TimeSpan start, TimeSpan end)
     {
-        var conflictSchedule = await _db.LichHocs.AnyAsync(l =>
+        return await _db.LichPhongs.AnyAsync(l =>
             l.PhongHocId == phongHocId &&
             l.NgayHoc == ngay.Date &&
             l.GioBatDau < end &&
             start < l.GioKetThuc);
-
-        if (conflictSchedule)
-            return true;
-
-        var conflictBooking = await _db.DangKyPhongs.AnyAsync(d =>
-            d.PhongHocId == phongHocId &&
-            d.NgaySuDung == ngay.Date &&
-            d.TrangThai == "DaDuyet" &&
-            (!excludeBookingId.HasValue || d.Id != excludeBookingId.Value) &&
-            d.GioBatDau < end &&
-            start < d.GioKetThuc);
-
-        return conflictBooking;
     }
 
     [Authorize(Roles = "SinhVien,GiangVien")]
@@ -74,7 +61,7 @@ public class BookingsController : Controller
     public async Task<IActionResult> Create(DangKyPhong model)
     {
         var userId = GetCurrentUserId();
-        model.GiangVienId = userId;
+        model.NguoiDangKyId = userId;
         ModelState.Remove(nameof(DangKyPhong.TrangThai));
 
         if (model.PhongHocId <= 0)
@@ -91,7 +78,7 @@ public class BookingsController : Controller
             ModelState.AddModelError(nameof(DangKyPhong.PhongHocId), "Phòng học hiện không hoạt động hoặc đang bảo trì.");
 
         if (ModelState.IsValid && await IsRoomBusyAsync(model.PhongHocId, model.NgaySuDung, model.GioBatDau, model.GioKetThuc))
-            ModelState.AddModelError("", "Phòng học đã có lịch hoặc đơn được duyệt trong khung giờ này. Vui lòng chọn phòng hoặc giờ khác.");
+            ModelState.AddModelError("", "Phòng học đã có lịch trong khung giờ này. Vui lòng chọn phòng hoặc giờ khác.");
 
         if (!ModelState.IsValid)
         {
@@ -118,7 +105,7 @@ public class BookingsController : Controller
         var userId = GetCurrentUserId();
         var query = _db.DangKyPhongs
             .Include(d => d.PhongHoc)
-            .Where(d => d.GiangVienId == userId);
+            .Where(d => d.NguoiDangKyId == userId);
 
         if (!string.IsNullOrWhiteSpace(trangThai))
             query = query.Where(d => d.TrangThai == trangThai);
@@ -134,7 +121,7 @@ public class BookingsController : Controller
     public async Task<IActionResult> Cancel(int id)
     {
         var userId = GetCurrentUserId();
-        var item = await _db.DangKyPhongs.FirstOrDefaultAsync(d => d.Id == id && d.GiangVienId == userId);
+        var item = await _db.DangKyPhongs.FirstOrDefaultAsync(d => d.Id == id && d.NguoiDangKyId == userId);
         if (item == null) return NotFound();
 
         if (item.TrangThai != "ChoDuyet")
@@ -154,7 +141,7 @@ public class BookingsController : Controller
     {
         var query = _db.DangKyPhongs
             .Include(d => d.PhongHoc)
-            .Include(d => d.GiangVien)
+            .Include(d => d.NguoiDangKy)
             .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(trangThai) && trangThai != "All")
@@ -170,7 +157,10 @@ public class BookingsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ApproveConfirm(int id)
     {
-        var item = await _db.DangKyPhongs.Include(d => d.PhongHoc).FirstOrDefaultAsync(d => d.Id == id);
+        var item = await _db.DangKyPhongs
+            .Include(d => d.PhongHoc)
+            .Include(d => d.NguoiDangKy)
+            .FirstOrDefaultAsync(d => d.Id == id);
         if (item == null) return NotFound();
 
         if (item.TrangThai != "ChoDuyet")
@@ -185,18 +175,41 @@ public class BookingsController : Controller
             return RedirectToAction(nameof(Approve));
         }
 
-        if (await IsRoomBusyAsync(item.PhongHocId, item.NgaySuDung, item.GioBatDau, item.GioKetThuc, item.Id))
+        if (await IsRoomBusyAsync(item.PhongHocId, item.NgaySuDung, item.GioBatDau, item.GioKetThuc))
         {
-            TempData["Error"] = "Phòng đã có lịch học hoặc đơn khác được duyệt trùng khung giờ này.";
+            TempData["Error"] = "Phòng đã có lịch sử dụng trùng khung giờ này.";
             return RedirectToAction(nameof(Approve));
         }
 
+        var adminId = GetCurrentUserId();
         item.TrangThai = "DaDuyet";
-        item.NguoiDuyetId = GetCurrentUserId();
+        item.NguoiDuyetId = adminId;
         item.NgayDuyet = DateTime.Now;
+
+        var ghiChuLich = string.IsNullOrWhiteSpace(item.GhiChu)
+            ? $"Đăng ký: {item.LyDo}"
+            : $"{item.LyDo} ({item.GhiChu})";
+
+        var lichPhong = new LichPhong
+        {
+            PhongHocId = item.PhongHocId,
+            DangKyPhongId = item.Id,
+            TenGiangVien = item.NguoiDangKy?.HoTen ?? "",
+            NgayHoc = item.NgaySuDung.Date,
+            Buoi = item.Buoi,
+            GioBatDau = item.GioBatDau,
+            GioKetThuc = item.GioKetThuc,
+            TenLop = item.TenLop,
+            MonHoc = item.MonHoc,
+            GhiChu = ghiChuLich,
+            NguoiTaoId = adminId,
+            NgayTao = DateTime.Now
+        };
+        _db.LichPhongs.Add(lichPhong);
+
         await _db.SaveChangesAsync();
 
-        TempData["Success"] = $"Đã duyệt đơn đăng ký phòng {item.PhongHoc.MaPhong}.";
+        TempData["Success"] = $"Đã duyệt đơn đăng ký phòng {item.PhongHoc.MaPhong} và tự động thêm vào Lịch phòng.";
         return RedirectToAction(nameof(Approve));
     }
 
