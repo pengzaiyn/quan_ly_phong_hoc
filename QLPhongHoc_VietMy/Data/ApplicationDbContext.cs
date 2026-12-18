@@ -10,29 +10,29 @@ public class ApplicationDbContext : DbContext
     public DbSet<NguoiDung> NguoiDungs => Set<NguoiDung>();
     public DbSet<PhongHoc> PhongHocs => Set<PhongHoc>();
     public DbSet<TrangThietBi> TrangThietBis => Set<TrangThietBi>();
-    public DbSet<LichHoc> LichHocs => Set<LichHoc>();
+    public DbSet<LichPhong> LichPhongs => Set<LichPhong>();
     public DbSet<DangKyPhong> DangKyPhongs => Set<DangKyPhong>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
-        modelBuilder.Entity<LichHoc>()
-            .HasOne(l => l.GiangVien)
+        modelBuilder.Entity<LichPhong>()
+            .HasOne(l => l.DangKyPhong)
             .WithMany()
-            .HasForeignKey(l => l.GiangVienId)
+            .HasForeignKey(l => l.DangKyPhongId)
             .OnDelete(DeleteBehavior.NoAction);
 
-        modelBuilder.Entity<LichHoc>()
+        modelBuilder.Entity<LichPhong>()
             .HasOne(l => l.NguoiTao)
             .WithMany()
             .HasForeignKey(l => l.NguoiTaoId)
             .OnDelete(DeleteBehavior.NoAction);
 
         modelBuilder.Entity<DangKyPhong>()
-            .HasOne(d => d.GiangVien)
+            .HasOne(d => d.NguoiDangKy)
             .WithMany()
-            .HasForeignKey(d => d.GiangVienId)
+            .HasForeignKey(d => d.NguoiDangKyId)
             .OnDelete(DeleteBehavior.NoAction);
 
         modelBuilder.Entity<DangKyPhong>()
@@ -42,4 +42,3 @@ public class ApplicationDbContext : DbContext
             .OnDelete(DeleteBehavior.NoAction);
     }
 }
-

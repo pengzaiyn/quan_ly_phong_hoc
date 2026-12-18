@@ -22,7 +22,7 @@ public class HomeController : Controller
             ViewBag.TongPhong = await _db.PhongHocs.CountAsync();
             ViewBag.PhongHoatDong = await _db.PhongHocs.CountAsync(p => p.TrangThai == "HoatDong");
             ViewBag.DonChoDuyet = await _db.DangKyPhongs.CountAsync(d => d.TrangThai == "ChoDuyet");
-            ViewBag.TongLichHomNay = await _db.LichHocs.CountAsync();
+            ViewBag.TongLichHomNay = await _db.LichPhongs.CountAsync();
         }
         catch
         {
