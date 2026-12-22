@@ -2,57 +2,156 @@
 @{
     ViewData["Title"] = "Tổng quan hệ thống";
     var role = User.FindFirstValue(ClaimTypes.Role) ?? "";
+    var hoTen = User.FindFirstValue(ClaimTypes.Name) ?? "Người dùng";
 }
 
+<div class="page-header">
+    <div>
+        <h2 class="page-header-title">Xin chào, @hoTen</h2>
+        <p class="page-header-sub">Hệ thống Quản lý Phòng học — Trường Cao đẳng Việt Mỹ Hà Nội</p>
+    </div>
+</div>
+
 <div class="row g-3 mb-4">
-    <div class="col-md-3">
-        <div class="card-clean p-3">
-            <div class="text-muted small fw-semibold">Tổng số phòng học</div>
-            <div class="fs-2 fw-bold text-primary mt-1">@ViewBag.TongPhong</div>
+    <div class="col-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Tổng số phòng học</div>
+                <div class="kpi-value">@ViewBag.TongPhong</div>
+            </div>
+            <div class="kpi-icon kpi-icon--red"><i class="bi bi-building"></i></div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card-clean p-3">
-            <div class="text-muted small fw-semibold">Phòng đang hoạt động</div>
-            <div class="fs-2 fw-bold text-success mt-1">@ViewBag.PhongHoatDong</div>
+    <div class="col-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Phòng đang hoạt động</div>
+                <div class="kpi-value">@ViewBag.PhongHoatDong</div>
+            </div>
+            <div class="kpi-icon kpi-icon--success"><i class="bi bi-door-open"></i></div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card-clean p-3">
-            <div class="text-muted small fw-semibold">Tổng lịch học đã xếp</div>
-            <div class="fs-2 fw-bold text-dark mt-1">@ViewBag.TongLichHomNay</div>
+    <div class="col-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Tổng lịch học đã xếp</div>
+                <div class="kpi-value">@ViewBag.TongLichHomNay</div>
+            </div>
+            <div class="kpi-icon kpi-icon--navy"><i class="bi bi-calendar-week"></i></div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card-clean p-3">
-            <div class="text-muted small fw-semibold">Đơn đăng ký chờ duyệt</div>
-            <div class="fs-2 fw-bold text-warning mt-1">@ViewBag.DonChoDuyet</div>
+    <div class="col-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Đơn đăng ký chờ duyệt</div>
+                <div class="kpi-value">@ViewBag.DonChoDuyet</div>
+            </div>
+            <div class="kpi-icon kpi-icon--warning"><i class="bi bi-hourglass-split"></i></div>
         </div>
     </div>
 </div>
 
-<div class="card-clean p-4">
-    <h5 class="fw-bold mb-2">Chào mừng đến với Hệ thống Quản lý Phòng học — Trường Cao đẳng Việt Mỹ</h5>
-    <p class="text-muted mb-3">
-        Sử dụng thanh menu bên trái để truy cập nhanh các chức năng theo vai trò của bạn.
-    </p>
-    @if (role == "Admin")
-    {
-        <div class="d-flex flex-wrap gap-2">
-            <a asp-controller="Users" asp-action="Index" class="btn btn-primary btn-sm">
-                <i class="bi bi-people me-1"></i> Quản lý User
-            </a>
-            <a asp-controller="Account" asp-action="Profile" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-person-circle me-1"></i> Hồ sơ cá nhân
-            </a>
-        </div>
-    }
-    else
-    {
-        <div class="d-flex flex-wrap gap-2">
-            <a asp-controller="Account" asp-action="Profile" class="btn btn-primary btn-sm">
-                <i class="bi bi-person-circle me-1"></i> Xem hồ sơ &amp; Đổi mật khẩu
-            </a>
-        </div>
-    }
+<div class="mb-3">
+    <h6 class="fw-bold mb-0">Lối tắt nhanh</h6>
 </div>
+
+@if (role == "Admin")
+{
+    <div class="row g-3">
+        <div class="col-sm-6 col-xl-4">
+            <a asp-controller="Bookings" asp-action="Approve" class="shortcut-tile">
+                <div class="shortcut-tile-icon"><i class="bi bi-check2-square"></i></div>
+                <div>
+                    <div class="shortcut-tile-title">Duyệt đơn đăng ký</div>
+                    <div class="shortcut-tile-desc">Xem và xử lý các đơn mượn phòng</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-sm-6 col-xl-4">
+            <a asp-controller="Schedules" asp-action="Index" class="shortcut-tile">
+                <div class="shortcut-tile-icon"><i class="bi bi-calendar-week"></i></div>
+                <div>
+                    <div class="shortcut-tile-title">Cập nhật lịch học</div>
+                    <div class="shortcut-tile-desc">Xếp lịch phòng và xử lý trùng giờ</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-sm-6 col-xl-4">
+            <a asp-controller="Rooms" asp-action="Index" class="shortcut-tile">
+                <div class="shortcut-tile-icon"><i class="bi bi-door-open"></i></div>
+                <div>
+                    <div class="shortcut-tile-title">Quản lý phòng học</div>
+                    <div class="shortcut-tile-desc">Thêm, sửa thông tin và bảo trì phòng</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-sm-6 col-xl-4">
+            <a asp-controller="Equipments" asp-action="Index" class="shortcut-tile">
+                <div class="shortcut-tile-icon"><i class="bi bi-pc-display"></i></div>
+                <div>
+                    <div class="shortcut-tile-title">Quản lý thiết bị</div>
+                    <div class="shortcut-tile-desc">Theo dõi số lượng và tình trạng thiết bị</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-sm-6 col-xl-4">
+            <a asp-controller="Users" asp-action="Index" class="shortcut-tile">
+                <div class="shortcut-tile-icon"><i class="bi bi-people"></i></div>
+                <div>
+                    <div class="shortcut-tile-title">Quản lý người dùng</div>
+                    <div class="shortcut-tile-desc">Phân quyền, khóa và mở khóa tài khoản</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-sm-6 col-xl-4">
+            <a asp-controller="Statistics" asp-action="Index" class="shortcut-tile">
+                <div class="shortcut-tile-icon"><i class="bi bi-bar-chart-line"></i></div>
+                <div>
+                    <div class="shortcut-tile-title">Thống kê sử dụng</div>
+                    <div class="shortcut-tile-desc">Biểu đồ phòng và thiết bị sự cố</div>
+                </div>
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        <div class="col-sm-6 col-xl-3">
+            <a asp-controller="Timetable" asp-action="Index" class="shortcut-tile">
+                <div class="shortcut-tile-icon"><i class="bi bi-calendar3"></i></div>
+                <div>
+                    <div class="shortcut-tile-title">@(role == "SinhVien" ? "TKB Lịch học" : "TKB Lịch dạy")</div>
+                    <div class="shortcut-tile-desc">Xem lịch theo tuần hoặc danh sách</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <a asp-controller="Timetable" asp-action="AvailableRooms" class="shortcut-tile">
+                <div class="shortcut-tile-icon"><i class="bi bi-search"></i></div>
+                <div>
+                    <div class="shortcut-tile-title">Tra cứu phòng trống</div>
+                    <div class="shortcut-tile-desc">Tìm phòng phù hợp theo ngày và buổi</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <a asp-controller="Bookings" asp-action="Create" class="shortcut-tile">
+                <div class="shortcut-tile-icon"><i class="bi bi-pencil-square"></i></div>
+                <div>
+                    <div class="shortcut-tile-title">Đăng ký phòng học</div>
+                    <div class="shortcut-tile-desc">Gửi yêu cầu mượn phòng mới</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <a asp-controller="Bookings" asp-action="MyBookings" class="shortcut-tile">
+                <div class="shortcut-tile-icon"><i class="bi bi-clipboard-check"></i></div>
+                <div>
+                    <div class="shortcut-tile-title">Đơn đăng ký của tôi</div>
+                    <div class="shortcut-tile-desc">Theo dõi trạng thái hoặc hủy đơn</div>
+                </div>
+            </a>
+        </div>
+    </div>
+}

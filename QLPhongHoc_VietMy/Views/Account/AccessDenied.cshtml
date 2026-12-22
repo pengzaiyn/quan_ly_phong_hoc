@@ -2,10 +2,13 @@
     ViewData["Title"] = "Không có quyền truy cập";
 }
 
-<div class="card-clean p-5 text-center">
-    <i class="bi bi-shield-exclamation text-danger" style="font-size: 3rem;"></i>
-    <h4 class="fw-bold mt-3">Bạn không có quyền truy cập chức năng này</h4>
-    <p class="text-muted">Vui lòng quay lại trang chủ hoặc liên hệ Quản trị viên nếu cần cấp quyền.</p>
-    <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-sm">Quay về Tổng quan</a>
+<div class="card-clean p-5 text-center mx-auto" style="max-width: 520px;">
+    <div class="kpi-icon kpi-icon--red mx-auto mb-3" style="width: 64px; height: 64px; font-size: 1.75rem;">
+        <i class="bi bi-shield-exclamation"></i>
+    </div>
+    <h4 class="fw-bold mb-2">Bạn không có quyền truy cập chức năng này</h4>
+    <p class="text-muted mb-4">Vui lòng quay lại trang tổng quan hoặc liên hệ Quản trị viên nếu cần cấp quyền.</p>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-sm">
+        <i class="bi bi-house-door me-1"></i> Quay về Tổng quan
+    </a>
 </div>
-

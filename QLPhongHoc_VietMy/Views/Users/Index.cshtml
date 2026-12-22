@@ -3,41 +3,50 @@
     ViewData["Title"] = "Quản lý tài khoản người dùng";
 }
 
-<div class="card-clean p-3 mb-3">
+<div class="page-header">
+    <div>
+        <h2 class="page-header-title">Quản lý người dùng</h2>
+        <p class="page-header-sub">Danh sách tài khoản Quản trị viên, Giảng viên và Sinh viên</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i> Thêm người dùng
+    </a>
+</div>
+
+<div class="filter-bar">
     <form method="get" class="row g-2 align-items-end">
-        <div class="col-md-4">
-            <label class="form-label small fw-semibold mb-1">Tìm kiếm</label>
+        <div class="col-md-5">
+            <label class="form-label small mb-1">Tìm kiếm</label>
             <input type="text" name="keyword" value="@ViewBag.Keyword" class="form-control form-control-sm" placeholder="Nhập họ tên, mã số hoặc email..." />
         </div>
-        <div class="col-md-3">
-            <label class="form-label small fw-semibold mb-1">Vai trò</label>
+        <div class="col-sm-6 col-md-2">
+            <label class="form-label small mb-1">Vai trò</label>
             <select name="vaiTro" class="form-select form-select-sm">
-                <option value="">-- Tất cả --</option>
+                <option value="">Tất cả</option>
                 <option value="Admin" selected="@(ViewBag.VaiTro == "Admin")">Admin</option>
                 <option value="GiangVien" selected="@(ViewBag.VaiTro == "GiangVien")">Giảng viên</option>
                 <option value="SinhVien" selected="@(ViewBag.VaiTro == "SinhVien")">Sinh viên</option>
             </select>
         </div>
-        <div class="col-md-2">
-            <label class="form-label small fw-semibold mb-1">Trạng thái</label>
+        <div class="col-sm-6 col-md-2">
+            <label class="form-label small mb-1">Trạng thái</label>
             <select name="trangThai" class="form-select form-select-sm">
-                <option value="">-- Tất cả --</option>
+                <option value="">Tất cả</option>
                 <option value="true" selected="@(ViewBag.TrangThai is bool b1 && b1)">Hoạt động</option>
                 <option value="false" selected="@(ViewBag.TrangThai is bool b2 && !b2)">Đã khóa</option>
             </select>
         </div>
         <div class="col-md-3 d-flex gap-2 justify-content-md-end">
-            <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search"></i> Tìm</button>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search me-1"></i> Lọc</button>
             <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Đặt lại</a>
-            <a asp-action="Create" class="btn btn-success btn-sm"><i class="bi bi-plus-lg"></i> Thêm mới</a>
         </div>
     </form>
 </div>
 
 <div class="card-clean overflow-hidden">
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
+        <table class="table table-app align-middle">
+            <thead>
                 <tr>
                     <th>Mã số</th>
                     <th>Họ và tên</th>
@@ -48,50 +57,68 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var u in Model)
+                @if (!Model.Any())
                 {
                     <tr>
-                        <td class="fw-semibold">@u.MaSo</td>
-                        <td>@u.HoTen</td>
-                        <td>@u.Email</td>
-                        <td>
-                            @if (u.VaiTro == "Admin")
-                            {
-                                <span class="badge bg-danger-subtle text-danger">Admin</span>
-                            }
-                            else if (u.VaiTro == "GiangVien")
-                            {
-                                <span class="badge bg-primary-subtle text-primary">Giảng viên</span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-info-subtle text-info-emphasis">Sinh viên</span>
-                            }
-                        </td>
-                        <td>
-                            @if (u.TrangThai)
-                            {
-                                <span class="badge bg-success-subtle text-success">Hoạt động</span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-secondary-subtle text-secondary">Đã khóa</span>
-                            }
-                        </td>
-                        <td class="text-end">
-                            <a asp-action="Edit" asp-route-id="@u.Id" class="btn btn-outline-primary btn-sm">
-                                <i class="bi bi-pencil"></i> Sửa
-                            </a>
-                            <form asp-action="ToggleStatus" asp-route-id="@u.Id" method="post" class="d-inline">
-                                <button type="submit" class="btn btn-sm @(u.TrangThai ? "btn-outline-warning" : "btn-outline-success")">
-                                    @(u.TrangThai ? "Khóa" : "Mở khóa")
-                                </button>
-                            </form>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <i class="bi bi-people"></i>
+                                <div class="empty-state-title">Không tìm thấy tài khoản nào</div>
+                                <div class="small">Thử thay đổi bộ lọc hoặc thêm tài khoản mới.</div>
+                            </div>
                         </td>
                     </tr>
+                }
+                else
+                {
+                    foreach (var u in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@u.MaSo</td>
+                            <td>@u.HoTen</td>
+                            <td class="text-muted small">@u.Email</td>
+                            <td>
+                                @if (u.VaiTro == "Admin")
+                                {
+                                    <span class="status-badge status-badge--danger">Admin</span>
+                                }
+                                else if (u.VaiTro == "GiangVien")
+                                {
+                                    <span class="status-badge status-badge--navy">Giảng viên</span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge status-badge--info">Sinh viên</span>
+                                }
+                            </td>
+                            <td>
+                                @if (u.TrangThai)
+                                {
+                                    <span class="status-badge status-badge--success"><i class="bi bi-check-circle-fill"></i> Hoạt động</span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge status-badge--muted"><i class="bi bi-lock-fill"></i> Đã khóa</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Edit" asp-route-id="@u.Id" class="btn btn-outline-navy btn-sm">
+                                    <i class="bi bi-pencil me-1"></i> Sửa
+                                </a>
+                                <form asp-action="ToggleStatus" asp-route-id="@u.Id" method="post" class="d-inline"
+                                      data-confirm="@(u.TrangThai ? $"Khóa tài khoản {u.MaSo} ({u.HoTen})?" : $"Mở khóa tài khoản {u.MaSo} ({u.HoTen})?")"
+                                      data-confirm-title="@(u.TrangThai ? "Xác nhận khóa tài khoản" : "Xác nhận mở khóa")"
+                                      data-confirm-ok="@(u.TrangThai ? "Khóa tài khoản" : "Mở khóa")"
+                                      data-confirm-class="@(u.TrangThai ? "btn-danger" : "btn-success")">
+                                    <button type="submit" class="btn btn-sm @(u.TrangThai ? "btn-outline-danger" : "btn-outline-success")">
+                                        <i class="bi @(u.TrangThai ? "bi-lock" : "bi-unlock") me-1"></i> @(u.TrangThai ? "Khóa" : "Mở khóa")
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
                 }
             </tbody>
         </table>
     </div>
 </div>
-
