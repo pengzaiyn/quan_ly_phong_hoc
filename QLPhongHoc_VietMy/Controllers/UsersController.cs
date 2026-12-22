@@ -43,7 +43,7 @@ public class UsersController : Controller
     [HttpGet]
     public IActionResult Create()
     {
-        return View(new NguoiDung { TrangThai = true, VaiTro = "SinhVien" });
+        return View(new NguoiDung { TrangThai = true, VaiTro = "GiangVien" });
     }
 
     [HttpPost]
@@ -54,6 +54,9 @@ public class UsersController : Controller
 
         if (string.IsNullOrWhiteSpace(plainPassword) || plainPassword.Length < 6)
             ModelState.AddModelError("", "Mật khẩu phải có ít nhất 6 ký tự.");
+
+        if (model.VaiTro != "Admin" && model.VaiTro != "GiangVien")
+            ModelState.AddModelError(nameof(NguoiDung.VaiTro), "Chỉ hỗ trợ vai trò Admin hoặc Giảng viên.");
 
         if (await _db.NguoiDungs.AnyAsync(u => u.Email == model.Email || u.MaSo == model.MaSo))
             ModelState.AddModelError("", "Mã số hoặc Email đã tồn tại trong hệ thống.");
@@ -87,6 +90,9 @@ public class UsersController : Controller
 
         var user = await _db.NguoiDungs.FindAsync(id);
         if (user == null) return NotFound();
+
+        if (model.VaiTro != "Admin" && model.VaiTro != "GiangVien")
+            ModelState.AddModelError(nameof(NguoiDung.VaiTro), "Chỉ hỗ trợ vai trò Admin hoặc Giảng viên.");
 
         if (await _db.NguoiDungs.AnyAsync(u => u.Id != id && (u.Email == model.Email || u.MaSo == model.MaSo)))
             ModelState.AddModelError("", "Mã số hoặc Email đã được tài khoản khác sử dụng.");

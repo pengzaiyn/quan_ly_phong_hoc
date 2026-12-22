@@ -53,6 +53,12 @@ public class AccountController : Controller
             return View();
         }
 
+        if (user.VaiTro != "Admin" && user.VaiTro != "GiangVien")
+        {
+            ViewBag.Error = "Chỉ tài khoản Giảng viên và Quản trị viên mới cần đăng nhập. Sinh viên vui lòng xem TKB và đăng ký phòng trực tiếp không cần tài khoản.";
+            return View();
+        }
+
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
@@ -78,7 +84,7 @@ public class AccountController : Controller
     public async Task<IActionResult> Logout()
     {
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-        return RedirectToAction(nameof(Login));
+        return RedirectToAction("Index", "Timetable");
     }
 
     [Authorize]

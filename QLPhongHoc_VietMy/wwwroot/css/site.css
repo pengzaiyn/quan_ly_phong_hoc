@@ -826,6 +826,113 @@ body {
     margin-bottom: 16px;
 }
 
+.day-picker {
+    background-color: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: var(--app-shadow);
+    text-align: center;
+}
+
+.day-picker-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--app-text);
+    margin-bottom: 12px;
+}
+
+.day-picker-strip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 2px 0;
+}
+
+.day-nav-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    border: 1px solid var(--app-border);
+    background-color: var(--app-surface);
+    color: var(--app-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    flex-shrink: 0;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.day-nav-btn:hover {
+    border-color: var(--brand-navy);
+    background-color: var(--app-surface-alt);
+    color: var(--app-text);
+}
+
+.day-pill {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 78px;
+    height: 46px;
+    padding: 0 16px 4px;
+    border-radius: 999px;
+    border: 1px solid var(--app-border);
+    background-color: var(--app-surface);
+    color: var(--app-text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.day-pill:hover {
+    border-color: var(--brand-navy);
+    color: var(--app-text);
+}
+
+.day-pill.is-sunday {
+    color: var(--app-muted);
+    opacity: 0.72;
+}
+
+.day-pill.is-active {
+    background-color: var(--brand-navy);
+    border-color: var(--brand-navy);
+    color: #FFFFFF;
+    opacity: 1;
+    padding: 0 20px;
+}
+
+[data-bs-theme="dark"] .day-pill.is-active {
+    background-color: var(--brand-red);
+    border-color: var(--brand-red);
+    color: #FFFFFF;
+}
+
+.day-pill-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background-color: var(--brand-red);
+    position: absolute;
+    bottom: 5px;
+}
+
+.day-pill.is-active .day-pill-dot {
+    background-color: #FFFFFF;
+}
+
 .tt-grid-wrap {
     background-color: var(--app-surface);
     border: 1px solid var(--app-border);

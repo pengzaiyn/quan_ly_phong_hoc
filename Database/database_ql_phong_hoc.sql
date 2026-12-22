@@ -21,7 +21,7 @@ CREATE TABLE dbo.NguoiDung (
     HoTen       NVARCHAR(120) NOT NULL,
     Email       NVARCHAR(150) NOT NULL UNIQUE,
     MatKhauHash NVARCHAR(255) NOT NULL,
-    VaiTro      NVARCHAR(20)  NOT NULL CHECK (VaiTro IN (N'Admin', N'GiangVien', N'SinhVien')),
+    VaiTro      NVARCHAR(20)  NOT NULL CHECK (VaiTro IN (N'Admin', N'GiangVien')),
     TrangThai   BIT           NOT NULL DEFAULT 1,
     NgayTao     DATETIME2     NOT NULL DEFAULT GETDATE()
 );
@@ -55,23 +55,26 @@ CREATE TABLE dbo.TrangThietBi (
 GO
 
 CREATE TABLE dbo.DangKyPhong (
-    Id            INT IDENTITY(1,1) PRIMARY KEY,
-    PhongHocId    INT           NOT NULL,
-    NguoiDangKyId INT           NOT NULL,
-    NgaySuDung    DATE          NOT NULL,
-    Buoi          NVARCHAR(20)  NOT NULL CHECK (Buoi IN (N'Sáng', N'Chiều', N'Tối')),
-    GioBatDau     TIME(0)       NOT NULL,
-    GioKetThuc    TIME(0)       NOT NULL,
-    TenLop        NVARCHAR(150) NOT NULL,
-    MonHoc        NVARCHAR(200) NOT NULL,
-    LyDo          NVARCHAR(500) NOT NULL,
-    GhiChu        NVARCHAR(500) NULL,
-    TrangThai     NVARCHAR(30)  NOT NULL DEFAULT N'ChoDuyet'
-                  CHECK (TrangThai IN (N'ChoDuyet', N'DaDuyet', N'TuChoi', N'DaHuy')),
-    LyDoTuChoi    NVARCHAR(300) NULL,
-    NguoiDuyetId  INT           NULL,
-    NgayDuyet     DATETIME2     NULL,
-    NgayTao       DATETIME2     NOT NULL DEFAULT GETDATE(),
+    Id             INT IDENTITY(1,1) PRIMARY KEY,
+    PhongHocId     INT           NOT NULL,
+    NguoiDangKyId  INT           NULL,
+    TenNguoiDangKy NVARCHAR(120) NULL,
+    MaNguoiDangKy  NVARCHAR(30)  NULL,
+    LienHe         NVARCHAR(150) NULL,
+    NgaySuDung     DATE          NOT NULL,
+    Buoi           NVARCHAR(20)  NOT NULL CHECK (Buoi IN (N'Sáng', N'Chiều', N'Tối')),
+    GioBatDau      TIME(0)       NOT NULL,
+    GioKetThuc     TIME(0)       NOT NULL,
+    TenLop         NVARCHAR(150) NOT NULL,
+    MonHoc         NVARCHAR(200) NOT NULL,
+    LyDo           NVARCHAR(500) NOT NULL,
+    GhiChu         NVARCHAR(500) NULL,
+    TrangThai      NVARCHAR(30)  NOT NULL DEFAULT N'ChoDuyet'
+                   CHECK (TrangThai IN (N'ChoDuyet', N'DaDuyet', N'TuChoi', N'DaHuy')),
+    LyDoTuChoi     NVARCHAR(300) NULL,
+    NguoiDuyetId   INT           NULL,
+    NgayDuyet      DATETIME2     NULL,
+    NgayTao        DATETIME2     NOT NULL DEFAULT GETDATE(),
     CONSTRAINT CK_DangKyPhong_Gio CHECK (GioKetThuc > GioBatDau),
     CONSTRAINT FK_DangKyPhong_PhongHoc FOREIGN KEY (PhongHocId) REFERENCES dbo.PhongHoc(Id),
     CONSTRAINT FK_DangKyPhong_NguoiDangKy FOREIGN KEY (NguoiDangKyId) REFERENCES dbo.NguoiDung(Id),
@@ -102,6 +105,7 @@ GO
 
 CREATE INDEX IX_LichPhong_Phong_Ngay ON dbo.LichPhong (PhongHocId, NgayHoc, GioBatDau, GioKetThuc);
 CREATE INDEX IX_DangKyPhong_Phong_Ngay ON dbo.DangKyPhong (PhongHocId, NgaySuDung, TrangThai);
+CREATE INDEX IX_DangKyPhong_TraCuu ON dbo.DangKyPhong (MaNguoiDangKy, Id);
 GO
 
 INSERT INTO dbo.NguoiDung (MaSo, HoTen, Email, MatKhauHash, VaiTro, TrangThai) VALUES
@@ -111,8 +115,7 @@ INSERT INTO dbo.NguoiDung (MaSo, HoTen, Email, MatKhauHash, VaiTro, TrangThai) V
 (N'GV002', N'Nguyễn Thu Hằng',       N'hangnt@caodangvietmy.edu.vn',            N'HASH_123456', N'GiangVien', 1),
 (N'GV003', N'Lưu Thị Thảo',          N'thaolt@caodangvietmy.edu.vn',            N'HASH_123456', N'GiangVien', 1),
 (N'GV004', N'Lại Minh Vương',        N'vuonglm@caodangvietmy.edu.vn',           N'HASH_123456', N'GiangVien', 1),
-(N'GV005', N'Trần Minh Đức',         N'ductm@caodangvietmy.edu.vn',             N'HASH_123456', N'GiangVien', 1),
-(N'SV001', N'Nguyễn Ngọc Đạt',       N'datnn@caodangvietmy.edu.vn',             N'HASH_123456', N'SinhVien',  1);
+(N'GV005', N'Trần Minh Đức',         N'ductm@caodangvietmy.edu.vn',             N'HASH_123456', N'GiangVien', 1);
 GO
 
 INSERT INTO dbo.PhongHoc (MaPhong, TenPhong, CoSo, LoaiPhong, SucChua, TrangThai, MoTa) VALUES
@@ -141,10 +144,11 @@ INSERT INTO dbo.TrangThietBi (PhongHocId, TenThietBi, SoLuong, TinhTrang, GhiChu
 (10, N'Hệ thống âm thanh hội trường', 1,  N'Tot',         N'Gồm 4 micro không dây');
 GO
 
-INSERT INTO dbo.DangKyPhong (PhongHocId, NguoiDangKyId, NgaySuDung, Buoi, GioBatDau, GioKetThuc, TenLop, MonHoc, LyDo, GhiChu, TrangThai, LyDoTuChoi, NguoiDuyetId, NgayDuyet) VALUES
-(3, 3, '2026-12-20', N'Chiều', '13:30', '16:30', N'UDPM23A-01', N'Thực hành triển khai và đào tạo phần mềm', N'Hướng dẫn đồ án nhóm 7',   N'Cần máy chiếu', N'ChoDuyet', NULL, NULL, NULL),
-(7, 4, '2026-12-19', N'Chiều', '13:30', '17:00', N'UDPM23A-02', N'Thực hành triển khai và đào tạo phần mềm', N'Chấm tiến độ giai đoạn 2', NULL,             N'DaDuyet',  NULL, 1,    GETDATE()),
-(9, 5, '2026-12-21', N'Sáng',  '08:00', '11:30', N'UDPM24A-01', N'Quản trị dự án với Agile',                 N'Học bù',                   NULL,             N'TuChoi',   N'Phòng P.511-CG đang bảo trì điều hòa', 1, GETDATE());
+INSERT INTO dbo.DangKyPhong (PhongHocId, NguoiDangKyId, TenNguoiDangKy, MaNguoiDangKy, LienHe, NgaySuDung, Buoi, GioBatDau, GioKetThuc, TenLop, MonHoc, LyDo, GhiChu, TrangThai, LyDoTuChoi, NguoiDuyetId, NgayDuyet) VALUES
+(3, 3,    NULL,               NULL,           NULL,                        '2026-12-20', N'Chiều', '13:30', '16:30', N'UDPM23A-01', N'Thực hành triển khai và đào tạo phần mềm', N'Hướng dẫn đồ án nhóm 7',   N'Cần máy chiếu', N'ChoDuyet', NULL, NULL, NULL),
+(7, 4,    NULL,               NULL,           NULL,                        '2026-12-19', N'Chiều', '13:30', '17:00', N'UDPM23A-02', N'Thực hành triển khai và đào tạo phần mềm', N'Chấm tiến độ giai đoạn 2', NULL,             N'DaDuyet',  NULL, 1,    GETDATE()),
+(9, 5,    NULL,               NULL,           NULL,                        '2026-12-21', N'Sáng',  '08:00', '11:30', N'UDPM24A-01', N'Quản trị dự án với Agile',                 N'Học bù',                   NULL,             N'TuChoi',   N'Phòng P.511-CG đang bảo trì điều hòa', 1, GETDATE()),
+(4, NULL, N'Nguyễn Ngọc Đạt', N'61112420252', N'datnn@caodangvietmy.edu.vn','2026-12-26', N'Chiều', '13:30', '16:00', N'UDPM23A-01', N'Ôn tập đồ án môn học',                     N'Họp nhóm chuẩn bị bảo vệ', N'Cần ổ điện',    N'ChoDuyet', NULL, NULL, NULL);
 GO
 
 INSERT INTO dbo.LichPhong (PhongHocId, DangKyPhongId, TenGiangVien, NgayHoc, Buoi, GioBatDau, GioKetThuc, TenLop, MonHoc, GhiChu, NguoiTaoId) VALUES

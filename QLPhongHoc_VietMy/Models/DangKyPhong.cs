@@ -10,7 +10,16 @@ public class DangKyPhong
 
     public int PhongHocId { get; set; }
 
-    public int NguoiDangKyId { get; set; }
+    public int? NguoiDangKyId { get; set; }
+
+    [StringLength(120)]
+    public string? TenNguoiDangKy { get; set; }
+
+    [StringLength(30)]
+    public string? MaNguoiDangKy { get; set; }
+
+    [StringLength(150)]
+    public string? LienHe { get; set; }
 
     [Column(TypeName = "date")]
     public DateTime NgaySuDung { get; set; }

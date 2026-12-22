@@ -29,22 +29,42 @@
     {
         "Admin" => "Quản trị viên",
         "GiangVien" => "Giảng viên",
-        "SinhVien" => "Sinh viên",
-        _ => role
+        _ => "Sinh viên"
     };
-    var initials = string.Join("", hoTen.Split(' ', StringSplitOptions.RemoveEmptyEntries).TakeLast(2).Select(w => char.ToUpperInvariant(w[0])));
+    var initials = isAuth
+        ? string.Join("", hoTen.Split(' ', StringSplitOptions.RemoveEmptyEntries).TakeLast(2).Select(w => char.ToUpperInvariant(w[0])))
+        : "SV";
     if (string.IsNullOrEmpty(initials)) { initials = "ND"; }
     var currentCtrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
     var currentAct = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var isLoginScreen = currentCtrl == "Account" && currentAct == "Login";
 
     Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> renderNav = @<nav class="sidebar-nav">
-        <a class="nav-item @(currentCtrl == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">
-            <i class="bi bi-house-door"></i><span>Tổng quan</span>
-        </a>
-        @if (role == "SinhVien" || role == "GiangVien")
+        @if (isAuth)
+        {
+            <a class="nav-item @(currentCtrl == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">
+                <i class="bi bi-house-door"></i><span>Tổng quan</span>
+            </a>
+        }
+        @if (!isAuth)
         {
             <a class="nav-item @(currentCtrl == "Timetable" && currentAct == "Index" ? "active" : "")" asp-controller="Timetable" asp-action="Index">
-                <i class="bi bi-calendar3"></i><span>@(role == "SinhVien" ? "TKB Lịch học" : "TKB Lịch dạy")</span>
+                <i class="bi bi-calendar3"></i><span>TKB Lịch học</span>
+            </a>
+            <a class="nav-item @(currentCtrl == "Timetable" && currentAct == "AvailableRooms" ? "active" : "")" asp-controller="Timetable" asp-action="AvailableRooms">
+                <i class="bi bi-search"></i><span>Tra cứu phòng trống</span>
+            </a>
+            <a class="nav-item @(currentCtrl == "Bookings" && currentAct == "Create" ? "active" : "")" asp-controller="Bookings" asp-action="Create">
+                <i class="bi bi-pencil-square"></i><span>Đăng ký phòng học</span>
+            </a>
+            <a class="nav-item @(currentCtrl == "Bookings" && currentAct == "Track" ? "active" : "")" asp-controller="Bookings" asp-action="Track">
+                <i class="bi bi-clipboard-check"></i><span>Tra cứu đơn đăng ký</span>
+            </a>
+        }
+        @if (isAuth && role == "GiangVien")
+        {
+            <a class="nav-item @(currentCtrl == "Timetable" && currentAct == "Index" ? "active" : "")" asp-controller="Timetable" asp-action="Index">
+                <i class="bi bi-calendar3"></i><span>TKB Lịch dạy</span>
             </a>
             <a class="nav-item @(currentCtrl == "Timetable" && currentAct == "AvailableRooms" ? "active" : "")" asp-controller="Timetable" asp-action="AvailableRooms">
                 <i class="bi bi-search"></i><span>Tra cứu phòng trống</span>
@@ -56,7 +76,7 @@
                 <i class="bi bi-clipboard-check"></i><span>Đơn đăng ký của tôi</span>
             </a>
         }
-        @if (role == "Admin")
+        @if (isAuth && role == "Admin")
         {
             <a class="nav-item @(currentCtrl == "Users" ? "active" : "")" asp-controller="Users" asp-action="Index">
                 <i class="bi bi-people"></i><span>Quản lý User</span>
@@ -77,32 +97,45 @@
                 <i class="bi bi-bar-chart-line"></i><span>Thống kê sử dụng</span>
             </a>
         }
-        <a class="nav-item @(currentCtrl == "Account" && currentAct == "Profile" ? "active" : "")" asp-controller="Account" asp-action="Profile">
-            <i class="bi bi-person-circle"></i><span>Hồ sơ &amp; Đổi mật khẩu</span>
-        </a>
+        @if (isAuth)
+        {
+            <a class="nav-item @(currentCtrl == "Account" && currentAct == "Profile" ? "active" : "")" asp-controller="Account" asp-action="Profile">
+                <i class="bi bi-person-circle"></i><span>Hồ sơ &amp; Đổi mật khẩu</span>
+            </a>
+        }
     </nav>;
 
     Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> renderFooter = @<div class="sidebar-footer">
-        <a class="sidebar-user" asp-controller="Account" asp-action="Profile">
-            <span class="sidebar-avatar">@initials</span>
-            <span class="overflow-hidden">
-                <span class="d-block fw-semibold text-truncate" style="font-size: 0.85rem;">@hoTen</span>
-                <span class="d-block text-truncate" style="font-size: 0.72rem; color: var(--sidebar-muted);">@roleText</span>
-            </span>
-        </a>
-        <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
-            <button type="submit" class="btn btn-outline-light btn-sm w-100 d-flex align-items-center justify-content-center gap-2">
-                <i class="bi bi-box-arrow-right"></i> Đăng xuất
-            </button>
-        </form>
+        @if (isAuth)
+        {
+            <a class="sidebar-user" asp-controller="Account" asp-action="Profile">
+                <span class="sidebar-avatar">@initials</span>
+                <span class="overflow-hidden">
+                    <span class="d-block fw-semibold text-truncate" style="font-size: 0.85rem;">@hoTen</span>
+                    <span class="d-block text-truncate" style="font-size: 0.72rem; color: var(--sidebar-muted);">@roleText</span>
+                </span>
+            </a>
+            <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                <button type="submit" class="btn btn-outline-light btn-sm w-100 d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                </button>
+            </form>
+        }
+        else
+        {
+            <div class="small px-1" style="color: var(--sidebar-muted);">Sinh viên truy cập tự do không cần tài khoản</div>
+            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-sm w-100 d-flex align-items-center justify-content-center gap-2">
+                <i class="bi bi-box-arrow-in-right"></i> Đăng nhập (GV / Admin)
+            </a>
+        }
     </div>;
 }
 
-@if (isAuth)
+@if (!isLoginScreen)
 {
     <div class="app-shell">
         <aside class="app-sidebar d-none d-lg-flex">
-            <a asp-controller="Home" asp-action="Index" class="sidebar-brand">
+            <a asp-controller="@(isAuth ? "Home" : "Timetable")" asp-action="Index" class="sidebar-brand">
                 <img src="~/images/logo-apc-full-light.png" alt="Cao đẳng Việt Mỹ Hà Nội" class="img-fluid" style="max-height: 76px; object-fit: contain;" />
             </a>
             <div class="sidebar-section">DANH MỤC</div>
@@ -133,15 +166,24 @@
                         <i class="bi bi-moon-stars theme-icon-moon"></i>
                         <i class="bi bi-sun theme-icon-sun"></i>
                     </button>
-                    <a asp-controller="Account" asp-action="Profile" class="user-pill d-none d-sm-inline-flex">
-                        <i class="bi bi-person-badge text-primary"></i>
-                        <span>@roleText: <strong>@hoTen</strong></span>
-                    </a>
-                    <form asp-controller="Account" asp-action="Logout" method="post" class="m-0 d-none d-md-block">
-                        <button type="submit" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
-                            <i class="bi bi-box-arrow-right"></i> Đăng xuất
-                        </button>
-                    </form>
+                    @if (isAuth)
+                    {
+                        <a asp-controller="Account" asp-action="Profile" class="user-pill d-none d-sm-inline-flex">
+                            <i class="bi bi-person-badge text-primary"></i>
+                            <span>@roleText: <strong>@hoTen</strong></span>
+                        </a>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="m-0 d-none d-md-block">
+                            <button type="submit" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
+                                <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-navy btn-sm d-inline-flex align-items-center gap-1">
+                            <i class="bi bi-box-arrow-in-right"></i> <span class="d-none d-sm-inline">Đăng nhập (GV / Admin)</span><span class="d-sm-none">Đăng nhập</span>
+                        </a>
+                    }
                 </div>
             </header>
 
