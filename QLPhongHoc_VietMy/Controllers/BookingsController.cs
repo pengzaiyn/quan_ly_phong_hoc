@@ -7,7 +7,6 @@ using QLPhongHoc_VietMy.Models;
 
 namespace QLPhongHoc_VietMy.Controllers;
 
-[Authorize]
 public class BookingsController : Controller
 {
     private readonly ApplicationDbContext _db;
@@ -32,15 +31,23 @@ public class BookingsController : Controller
             start < l.GioKetThuc);
     }
 
-    [Authorize(Roles = "SinhVien,GiangVien")]
-    [HttpGet]
-    public async Task<IActionResult> Create(int? phongHocId, DateTime? ngay, string? buoi, string? gioBatDau, string? gioKetThuc)
+    private async Task LoadActiveRoomsAsync()
     {
         ViewBag.PhongHocs = await _db.PhongHocs
             .Where(p => p.TrangThai == "HoatDong")
             .OrderBy(p => p.CoSo)
             .ThenBy(p => p.MaPhong)
             .ToListAsync();
+    }
+
+    [AllowAnonymous]
+    [HttpGet]
+    public async Task<IActionResult> Create(int? phongHocId, DateTime? ngay, string? buoi, string? gioBatDau, string? gioKetThuc)
+    {
+        if (User.IsInRole("Admin"))
+            return RedirectToAction(nameof(Approve));
+
+        await LoadActiveRoomsAsync();
 
         var start = TimeSpan.TryParse(gioBatDau, out var s) ? s : new TimeSpan(7, 30, 0);
         var end = TimeSpan.TryParse(gioKetThuc, out var e) ? e : new TimeSpan(11, 30, 0);
@@ -55,14 +62,38 @@ public class BookingsController : Controller
         });
     }
 
-    [Authorize(Roles = "SinhVien,GiangVien")]
+    [AllowAnonymous]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(DangKyPhong model)
     {
-        var userId = GetCurrentUserId();
-        model.NguoiDangKyId = userId;
+        if (User.IsInRole("Admin"))
+            return RedirectToAction(nameof(Approve));
+
+        var isLecturer = User.Identity?.IsAuthenticated == true && User.IsInRole("GiangVien");
         ModelState.Remove(nameof(DangKyPhong.TrangThai));
+
+        if (isLecturer)
+        {
+            model.NguoiDangKyId = GetCurrentUserId();
+            model.TenNguoiDangKy = null;
+            model.MaNguoiDangKy = null;
+            model.LienHe = null;
+        }
+        else
+        {
+            model.NguoiDangKyId = null;
+            model.TenNguoiDangKy = model.TenNguoiDangKy?.Trim();
+            model.MaNguoiDangKy = model.MaNguoiDangKy?.Trim();
+            model.LienHe = model.LienHe?.Trim();
+
+            if (string.IsNullOrWhiteSpace(model.TenNguoiDangKy))
+                ModelState.AddModelError(nameof(DangKyPhong.TenNguoiDangKy), "Vui lòng nhập họ và tên sinh viên.");
+            if (string.IsNullOrWhiteSpace(model.MaNguoiDangKy))
+                ModelState.AddModelError(nameof(DangKyPhong.MaNguoiDangKy), "Vui lòng nhập mã số sinh viên (MSSV).");
+            if (string.IsNullOrWhiteSpace(model.LienHe))
+                ModelState.AddModelError(nameof(DangKyPhong.LienHe), "Vui lòng nhập email hoặc số điện thoại liên hệ.");
+        }
 
         if (model.PhongHocId <= 0)
             ModelState.AddModelError(nameof(DangKyPhong.PhongHocId), "Vui lòng chọn phòng học.");
@@ -82,11 +113,7 @@ public class BookingsController : Controller
 
         if (!ModelState.IsValid)
         {
-            ViewBag.PhongHocs = await _db.PhongHocs
-                .Where(p => p.TrangThai == "HoatDong")
-                .OrderBy(p => p.CoSo)
-                .ThenBy(p => p.MaPhong)
-                .ToListAsync();
+            await LoadActiveRoomsAsync();
             return View(model);
         }
 
@@ -95,11 +122,80 @@ public class BookingsController : Controller
         _db.DangKyPhongs.Add(model);
         await _db.SaveChangesAsync();
 
-        TempData["Success"] = "Đã gửi đơn đăng ký sử dụng phòng thành công. Vui lòng chờ Quản trị viên duyệt.";
-        return RedirectToAction(nameof(MyBookings));
+        if (isLecturer)
+        {
+            TempData["Success"] = $"Đã gửi đơn đăng ký #{model.Id} thành công. Vui lòng chờ Quản trị viên duyệt.";
+            return RedirectToAction(nameof(MyBookings));
+        }
+
+        TempData["Success"] = $"Đã gửi đơn đăng ký thành công! Mã đơn của bạn là #{model.Id} (MSSV: {model.MaNguoiDangKy}). Hãy lưu lại mã đơn để tra cứu hoặc hủy đơn.";
+        return RedirectToAction(nameof(Track), new { maDon = model.Id, maSo = model.MaNguoiDangKy });
     }
 
-    [Authorize(Roles = "SinhVien,GiangVien")]
+    [AllowAnonymous]
+    [HttpGet]
+    public async Task<IActionResult> Track(int? maDon, string? maSo)
+    {
+        ViewBag.MaDon = maDon;
+        ViewBag.MaSo = maSo;
+        ViewBag.DaTim = maDon.HasValue || !string.IsNullOrWhiteSpace(maSo);
+
+        if (!maDon.HasValue && string.IsNullOrWhiteSpace(maSo))
+            return View(new List<DangKyPhong>());
+
+        var key = maSo?.Trim() ?? "";
+        DangKyPhong? found = null;
+
+        if (maDon.HasValue && !string.IsNullOrWhiteSpace(key))
+        {
+            found = await _db.DangKyPhongs
+                .Include(d => d.PhongHoc)
+                .FirstOrDefaultAsync(d =>
+                    d.Id == maDon.Value &&
+                    d.NguoiDangKyId == null &&
+                    (d.MaNguoiDangKy == key || d.LienHe == key));
+        }
+        else
+        {
+            ViewBag.Error = "Vui lòng nhập đầy đủ cả Mã đơn và MSSV (hoặc Email/SĐT đã đăng ký).";
+            return View(new List<DangKyPhong>());
+        }
+
+        var result = found != null ? new List<DangKyPhong> { found } : new List<DangKyPhong>();
+        return View(result);
+    }
+
+    [AllowAnonymous]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CancelGuest(int id, string? maSo)
+    {
+        var key = maSo?.Trim() ?? "";
+        var item = await _db.DangKyPhongs.FirstOrDefaultAsync(d =>
+            d.Id == id &&
+            d.NguoiDangKyId == null &&
+            !string.IsNullOrEmpty(key) &&
+            (d.MaNguoiDangKy == key || d.LienHe == key));
+
+        if (item == null)
+        {
+            TempData["Error"] = "Không tìm thấy đơn hoặc thông tin xác thực không khớp.";
+            return RedirectToAction(nameof(Track));
+        }
+
+        if (item.TrangThai != "ChoDuyet")
+        {
+            TempData["Error"] = "Chỉ có thể hủy đơn đang ở trạng thái Chờ duyệt.";
+            return RedirectToAction(nameof(Track), new { maDon = id, maSo = key });
+        }
+
+        item.TrangThai = "DaHuy";
+        await _db.SaveChangesAsync();
+        TempData["Success"] = $"Đã hủy đơn đăng ký #{id}.";
+        return RedirectToAction(nameof(Track), new { maDon = id, maSo = key });
+    }
+
+    [Authorize(Roles = "GiangVien")]
     public async Task<IActionResult> MyBookings(string? trangThai)
     {
         var userId = GetCurrentUserId();
@@ -115,7 +211,7 @@ public class BookingsController : Controller
         return View(list);
     }
 
-    [Authorize(Roles = "SinhVien,GiangVien")]
+    [Authorize(Roles = "GiangVien")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Cancel(int id)
@@ -190,11 +286,15 @@ public class BookingsController : Controller
             ? $"Đăng ký: {item.LyDo}"
             : $"{item.LyDo} ({item.GhiChu})";
 
+        var tenNguoi = item.NguoiDangKy != null
+            ? item.NguoiDangKy.HoTen
+            : $"{item.TenNguoiDangKy} (SV - {item.MaNguoiDangKy})";
+
         var lichPhong = new LichPhong
         {
             PhongHocId = item.PhongHocId,
             DangKyPhongId = item.Id,
-            TenGiangVien = item.NguoiDangKy?.HoTen ?? "",
+            TenGiangVien = tenNguoi,
             NgayHoc = item.NgaySuDung.Date,
             Buoi = item.Buoi,
             GioBatDau = item.GioBatDau,
