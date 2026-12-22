@@ -1,57 +1,75 @@
 @model QLPhongHoc_VietMy.Models.NguoiDung
 @{
     ViewData["Title"] = "Hồ sơ cá nhân & Đổi mật khẩu";
+    var roleText = Model.VaiTro switch
+    {
+        "Admin" => "Quản trị viên",
+        "GiangVien" => "Giảng viên",
+        "SinhVien" => "Sinh viên",
+        _ => Model.VaiTro
+    };
+    var initials = string.Join("", (Model.HoTen ?? "ND").Split(' ', StringSplitOptions.RemoveEmptyEntries).TakeLast(2).Select(w => char.ToUpperInvariant(w[0])));
 }
+
+<div class="page-header">
+    <div>
+        <h2 class="page-header-title">Hồ sơ cá nhân</h2>
+        <p class="page-header-sub">Xem thông tin tài khoản và cập nhật mật khẩu đăng nhập</p>
+    </div>
+</div>
 
 <div class="row g-4">
     <div class="col-lg-5">
-        <div class="card-clean p-4">
-            <h5 class="fw-bold mb-3"><i class="bi bi-person-vcard me-2 text-primary"></i>Thông tin tài khoản</h5>
-            <dl class="row mb-0">
-                <dt class="col-sm-4 text-muted">Mã số</dt>
-                <dd class="col-sm-8 fw-semibold">@Model.MaSo</dd>
+        <div class="form-section h-100">
+            <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
+                <div class="profile-avatar">@initials</div>
+                <div class="min-w-0">
+                    <div class="fw-bold fs-5 text-truncate">@Model.HoTen</div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+                        <span class="status-badge status-badge--navy">@roleText</span>
+                        @if (Model.TrangThai)
+                        {
+                            <span class="status-badge status-badge--success"><i class="bi bi-check-circle-fill"></i> Hoạt động</span>
+                        }
+                        else
+                        {
+                            <span class="status-badge status-badge--danger"><i class="bi bi-lock-fill"></i> Đã khóa</span>
+                        }
+                    </div>
+                </div>
+            </div>
+            <dl class="row mb-0 small">
+                <dt class="col-4 text-muted fw-semibold py-2">Mã số</dt>
+                <dd class="col-8 fw-semibold py-2 mb-0">@Model.MaSo</dd>
 
-                <dt class="col-sm-4 text-muted">Họ và tên</dt>
-                <dd class="col-sm-8 fw-semibold">@Model.HoTen</dd>
+                <dt class="col-4 text-muted fw-semibold py-2 border-top">Email</dt>
+                <dd class="col-8 py-2 mb-0 border-top text-break">@Model.Email</dd>
 
-                <dt class="col-sm-4 text-muted">Email</dt>
-                <dd class="col-sm-8">@Model.Email</dd>
-
-                <dt class="col-sm-4 text-muted">Vai trò</dt>
-                <dd class="col-sm-8">
-                    <span class="badge bg-primary-subtle text-primary">@Model.VaiTro</span>
-                </dd>
-
-                <dt class="col-sm-4 text-muted">Trạng thái</dt>
-                <dd class="col-sm-8">
-                    @if (Model.TrangThai)
-                    {
-                        <span class="badge bg-success-subtle text-success">Hoạt động</span>
-                    }
-                    else
-                    {
-                        <span class="badge bg-danger-subtle text-danger">Đã khóa</span>
-                    }
-                </dd>
+                <dt class="col-4 text-muted fw-semibold py-2 border-top">Ngày tạo</dt>
+                <dd class="col-8 py-2 mb-0 border-top">@Model.NgayTao.ToString("dd/MM/yyyy")</dd>
             </dl>
         </div>
     </div>
 
     <div class="col-lg-7">
-        <div class="card-clean p-4">
-            <h5 class="fw-bold mb-3"><i class="bi bi-shield-lock me-2 text-primary"></i>Đổi mật khẩu</h5>
+        <div class="form-section">
+            <div class="form-section-title">
+                <i class="bi bi-shield-lock text-primary"></i> Đổi mật khẩu
+            </div>
             <form asp-action="ChangePassword" method="post">
                 <div class="mb-3">
-                    <label class="form-label fw-semibold small">Mật khẩu hiện tại</label>
+                    <label class="form-label small">Mật khẩu hiện tại</label>
                     <input type="password" name="currentPassword" class="form-control" required />
                 </div>
-                <div class="mb-3">
-                    <label class="form-label fw-semibold small">Mật khẩu mới (tối thiểu 6 ký tự)</label>
-                    <input type="password" name="newPassword" class="form-control" minlength="6" required />
-                </div>
-                <div class="mb-3">
-                    <label class="form-label fw-semibold small">Xác nhận mật khẩu mới</label>
-                    <input type="password" name="confirmPassword" class="form-control" minlength="6" required />
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label small">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+                        <input type="password" name="newPassword" class="form-control" minlength="6" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small">Xác nhận mật khẩu mới</label>
+                        <input type="password" name="confirmPassword" class="form-control" minlength="6" required />
+                    </div>
                 </div>
                 <button type="submit" class="btn btn-primary">
                     <i class="bi bi-check2-circle me-1"></i> Cập nhật mật khẩu
@@ -60,4 +78,3 @@
         </div>
     </div>
 </div>
-

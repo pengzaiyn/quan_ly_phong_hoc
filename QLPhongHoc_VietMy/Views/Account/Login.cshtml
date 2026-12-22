@@ -2,47 +2,98 @@
     ViewData["Title"] = "Đăng nhập hệ thống";
 }
 
-<div class="min-vh-100 d-flex align-items-center justify-content-center" style="background-color: #F1F5F9;">
-    <div class="card-clean p-4 p-md-5" style="width: 100%; max-width: 440px;">
-        <div class="text-center mb-4">
-            <div class="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary text-white mb-3" style="width: 52px; height: 52px;">
-                <i class="bi bi-building-check fs-3"></i>
-            </div>
-            <h4 class="fw-bold mb-1">ĐĂNG NHẬP HỆ THỐNG</h4>
-            <p class="text-muted small mb-0">Quản lý phòng học trường Cao đẳng Việt Mỹ</p>
+<button type="button" class="topbar-btn login-theme-toggle" data-theme-toggle aria-label="Chuyển giao diện sáng tối" title="Chuyển Sáng / Tối">
+    <i class="bi bi-moon-stars theme-icon-moon"></i>
+    <i class="bi bi-sun theme-icon-sun"></i>
+</button>
+
+<div class="login-split">
+    <section class="login-brand-panel">
+        <div>
+            <img src="~/images/logo-apc-full-light.png" alt="Cao đẳng Việt Mỹ Hà Nội" class="img-fluid" style="max-height: 92px; object-fit: contain;" />
         </div>
-
-        @if (ViewBag.Error != null)
-        {
-            <div class="alert alert-danger py-2 small">
-                <i class="bi bi-exclamation-circle me-1"></i> @ViewBag.Error
+        <div class="my-auto py-4" style="max-width: 440px; position: relative; z-index: 1;">
+            <h2 class="fw-bold mb-3" style="font-size: 2rem; line-height: 1.25;">Hệ thống Quản lý Phòng học</h2>
+            <p class="mb-4" style="color: rgba(255, 255, 255, 0.8); font-size: 1rem;">
+                Tra cứu lịch – Đăng ký phòng – Theo dõi thiết bị, tất cả trong một nơi.
+            </p>
+            <div class="d-flex flex-column gap-3 small" style="color: rgba(255, 255, 255, 0.85);">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-calendar3 fs-5"></i>
+                    <span>Thời khóa biểu lưới tuần trực quan theo cơ sở và buổi học</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-door-open fs-5"></i>
+                    <span>Tra cứu phòng trống và gửi đơn đăng ký nhanh chóng</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-pc-display fs-5"></i>
+                    <span>Theo dõi trang thiết bị và thống kê sử dụng phòng học</span>
+                </div>
             </div>
-        }
-
-        <form asp-action="Login" method="post">
-            <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
-
-            <div class="mb-3">
-                <label class="form-label fw-semibold small">Email hoặc Mã số (SV / GV / Admin)</label>
-                <input type="text" name="username" class="form-control" placeholder="vd: anhntp@caodangvietmy.edu.vn" required autofocus />
-            </div>
-
-            <div class="mb-4">
-                <label class="form-label fw-semibold small">Mật khẩu</label>
-                <input type="password" name="password" class="form-control" placeholder="••••••••" required />
-            </div>
-
-            <button type="submit" class="btn btn-primary w-100 fw-semibold py-2">
-                <i class="bi bi-box-arrow-in-right me-1"></i> ĐĂNG NHẬP
-            </button>
-        </form>
-
-        <div class="mt-4 pt-3 border-top small text-muted">
-            <div class="fw-semibold mb-1">Tài khoản mẫu (mật khẩu: <code>123456</code>):</div>
-            <div>• Admin: <code>ADMIN</code> / <code>bang12420027@caodangvietmyhanoi.edu.vn</code></div>
-            <div>• Giảng viên: <code>GV002</code> / <code>hangnt@caodangvietmy.edu.vn</code></div>
-            <div>• Sinh viên: <code>SV001</code> / <code>datnn@caodangvietmy.edu.vn</code></div>
         </div>
-    </div>
+        <div class="small" style="color: rgba(255, 255, 255, 0.6);">
+            Trường Cao đẳng Việt Mỹ Hà Nội
+        </div>
+    </section>
+
+    <section class="login-form-panel">
+        <div class="login-card">
+            <div class="text-center mb-4">
+                <div class="d-lg-none mb-3">
+                    <img src="~/images/logo-apc-full-red.png" alt="Cao đẳng Việt Mỹ Hà Nội" class="img-fluid logo-for-light" style="max-height: 76px; object-fit: contain;" />
+                    <img src="~/images/logo-apc-full-light.png" alt="Cao đẳng Việt Mỹ Hà Nội" class="img-fluid logo-for-dark" style="max-height: 76px; object-fit: contain;" />
+                </div>
+                <h4 class="fw-bold mb-1">Đăng nhập</h4>
+                <p class="text-muted small mb-0">Sử dụng tài khoản nhà trường cấp để tiếp tục</p>
+            </div>
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="app-alert app-alert--danger py-2 small">
+                    <i class="bi bi-exclamation-circle-fill flex-shrink-0"></i>
+                    <span>@ViewBag.Error</span>
+                </div>
+            }
+
+            <form asp-action="Login" method="post">
+                <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+                <div class="mb-3">
+                    <label class="form-label small">Email hoặc Mã số</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        <input type="text" name="username" class="form-control" placeholder="vd: GV002 hoặc email@caodangvietmy.edu.vn" required autofocus />
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label small">Mật khẩu</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                        <input type="password" name="password" class="form-control" placeholder="Nhập mật khẩu" required />
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập
+                </button>
+            </form>
+
+            <div class="mt-4 pt-3 border-top">
+                <button class="btn btn-link btn-sm p-0 text-decoration-none d-flex align-items-center justify-content-between w-100 fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#demoAccounts" aria-expanded="false">
+                    <span><i class="bi bi-info-circle me-1"></i> Tài khoản mẫu để dùng thử</span>
+                    <i class="bi bi-chevron-down"></i>
+                </button>
+                <div class="collapse mt-2" id="demoAccounts">
+                    <div class="small text-muted p-3 rounded-3" style="background-color: var(--app-surface-alt); border: 1px solid var(--app-border);">
+                        <div class="mb-2">Mật khẩu chung: <code>123456</code></div>
+                        <div>Admin: <code>ADMIN</code></div>
+                        <div>Giảng viên: <code>GV002</code></div>
+                        <div>Sinh viên: <code>SV001</code></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 </div>
-
