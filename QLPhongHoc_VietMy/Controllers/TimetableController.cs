@@ -17,7 +17,7 @@ public class TimetableController : Controller
         _db = db;
     }
 
-    public async Task<IActionResult> Index(DateTime? ngay, string? coSo, string? buoi, string? keyword, bool xemTatCa = false)
+    public async Task<IActionResult> Index(DateTime? ngay, string? coSo, string? buoi, string? keyword, bool xemTatCa = false, string? cheDo = "tuan")
     {
         var role = User.FindFirstValue(ClaimTypes.Role) ?? "";
         var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -37,10 +37,18 @@ public class TimetableController : Controller
                 (l.DangKyPhong != null && l.DangKyPhong.NguoiDangKyId == userId));
         }
 
-        if (ngay.HasValue)
+        var cheDoXem = cheDo == "ds" ? "ds" : "tuan";
+        var moc = (ngay ?? DateTime.Today).Date;
+        var tuanBatDau = moc.AddDays(-(((int)moc.DayOfWeek + 6) % 7));
+        var tuanKetThuc = tuanBatDau.AddDays(6);
+
+        if (cheDoXem == "tuan")
         {
-            var d = ngay.Value.Date;
-            lichQuery = lichQuery.Where(l => l.NgayHoc == d);
+            lichQuery = lichQuery.Where(l => l.NgayHoc >= tuanBatDau && l.NgayHoc <= tuanKetThuc);
+        }
+        else if (ngay.HasValue)
+        {
+            lichQuery = lichQuery.Where(l => l.NgayHoc == moc);
         }
 
         if (!string.IsNullOrWhiteSpace(coSo))
@@ -63,10 +71,9 @@ public class TimetableController : Controller
                 (l.PhongHoc != null && l.PhongHoc.MaPhong.Contains(k)));
         }
 
-        var lichList = await lichQuery
-            .OrderByDescending(l => l.NgayHoc)
-            .ThenBy(l => l.GioBatDau)
-            .ToListAsync();
+        var lichList = cheDoXem == "tuan"
+            ? await lichQuery.OrderBy(l => l.NgayHoc).ThenBy(l => l.GioBatDau).ToListAsync()
+            : await lichQuery.OrderByDescending(l => l.NgayHoc).ThenBy(l => l.GioBatDau).ToListAsync();
 
         var items = lichList.Select(l => new TimetableItemViewModel
         {
@@ -94,6 +101,9 @@ public class TimetableController : Controller
         ViewBag.Buoi = buoi;
         ViewBag.Keyword = keyword;
         ViewBag.XemTatCa = xemTatCa;
+        ViewBag.CheDo = cheDoXem;
+        ViewBag.TuanBatDau = tuanBatDau;
+        ViewBag.TuanKetThuc = tuanKetThuc;
 
         return View(items);
     }
