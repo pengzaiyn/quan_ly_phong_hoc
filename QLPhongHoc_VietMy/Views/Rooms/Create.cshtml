@@ -3,20 +3,33 @@
     ViewData["Title"] = "Thêm phòng học mới";
 }
 
-<div class="card-clean p-4" style="max-width: 680px;">
+<div class="page-header">
+    <div>
+        <h2 class="page-header-title">Thêm phòng học mới</h2>
+        <p class="page-header-sub">Nhập đầy đủ thông tin phòng học và cơ sở quản lý</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách
+    </a>
+</div>
+
+<div class="form-section" style="max-width: 720px;">
+    <div class="form-section-title">
+        <i class="bi bi-door-open text-primary"></i> Thông tin phòng học
+    </div>
     <form asp-action="Create" method="post">
         <div asp-validation-summary="All" class="text-danger small mb-3"></div>
         <div class="row g-3">
             <div class="col-md-6">
-                <label class="form-label fw-semibold small">Mã phòng *</label>
+                <label class="form-label small">Mã phòng *</label>
                 <input asp-for="MaPhong" class="form-control" placeholder="vd: P.207-DL" required />
             </div>
             <div class="col-md-6">
-                <label class="form-label fw-semibold small">Tên phòng *</label>
+                <label class="form-label small">Tên phòng *</label>
                 <input asp-for="TenPhong" class="form-control" placeholder="vd: Phòng 207 Đinh lê" required />
             </div>
             <div class="col-md-4">
-                <label class="form-label fw-semibold small">Cơ sở *</label>
+                <label class="form-label small">Cơ sở *</label>
                 <select asp-for="CoSo" class="form-select">
                     <option value="Phúc diễn">Phúc diễn</option>
                     <option value="Dinhle">Đinh lê (Dinhle)</option>
@@ -25,7 +38,7 @@
                 </select>
             </div>
             <div class="col-md-4">
-                <label class="form-label fw-semibold small">Loại phòng *</label>
+                <label class="form-label small">Loại phòng *</label>
                 <select asp-for="LoaiPhong" class="form-select">
                     <option value="Lý thuyết">Lý thuyết</option>
                     <option value="Thực hành">Thực hành</option>
@@ -35,25 +48,25 @@
                 </select>
             </div>
             <div class="col-md-4">
-                <label class="form-label fw-semibold small">Sức chứa *</label>
+                <label class="form-label small">Sức chứa *</label>
                 <input asp-for="SucChua" type="number" min="1" class="form-control" required />
             </div>
             <div class="col-md-6">
-                <label class="form-label fw-semibold small">Trạng thái</label>
+                <label class="form-label small">Trạng thái</label>
                 <select asp-for="TrangThai" class="form-select">
                     <option value="HoatDong">Hoạt động</option>
                     <option value="BaoTri">Đang bảo trì</option>
                     <option value="NgungHoatDong">Ngừng hoạt động</option>
                 </select>
             </div>
-            <div class="col-12">
-                <label class="form-label fw-semibold small">Mô tả</label>
+            <div class="col-md-6">
+                <label class="form-label small">Mô tả</label>
                 <input asp-for="MoTa" class="form-control" placeholder="Ghi chú tầng, khu vực..." />
             </div>
         </div>
-        <div class="mt-4 d-flex gap-2">
+        <div class="mt-4 pt-3 border-top d-flex flex-wrap gap-2">
             <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i> Lưu phòng học</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+            <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
         </div>
     </form>
 </div>

@@ -1,116 +1,192 @@
 @model IEnumerable<QLPhongHoc_VietMy.Models.DangKyPhong>
 @{
     ViewData["Title"] = "Duyệt đơn đăng ký sử dụng phòng";
+    var list = Model.ToList();
 }
 
-<div class="card-clean p-3 mb-3">
+<div class="page-header">
+    <div>
+        <h2 class="page-header-title">Duyệt đơn đăng ký phòng</h2>
+        <p class="page-header-sub">Xem xét và phê duyệt hoặc từ chối yêu cầu sử dụng phòng từ Sinh viên và Giảng viên</p>
+    </div>
+</div>
+
+<div class="filter-bar">
     <form method="get" class="row g-2 align-items-end">
-        <div class="col-md-4">
-            <label class="form-label small fw-semibold mb-1">Trạng thái đơn</label>
+        <div class="col-sm-6 col-md-4">
+            <label class="form-label small mb-1">Trạng thái đơn</label>
             <select name="trangThai" class="form-select form-select-sm">
                 <option value="ChoDuyet" selected="@(ViewBag.TrangThai == "ChoDuyet")">Chờ duyệt</option>
                 <option value="DaDuyet" selected="@(ViewBag.TrangThai == "DaDuyet")">Đã duyệt</option>
                 <option value="TuChoi" selected="@(ViewBag.TrangThai == "TuChoi")">Từ chối</option>
                 <option value="DaHuy" selected="@(ViewBag.TrangThai == "DaHuy")">Đã hủy</option>
-                <option value="All" selected="@(ViewBag.TrangThai == "All")">-- Tất cả --</option>
+                <option value="All" selected="@(ViewBag.TrangThai == "All")">Tất cả đơn</option>
             </select>
         </div>
-        <div class="col-md-8 d-flex gap-2">
-            <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-funnel"></i> Lọc</button>
+        <div class="col-sm-6 col-md-8 d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-funnel me-1"></i> Lọc</button>
         </div>
     </form>
 </div>
 
-<div class="card-clean overflow-hidden">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th>Người đăng ký</th>
-                    <th>Ngày / Giờ</th>
-                    <th>Phòng</th>
-                    <th>Lớp / Môn học</th>
-                    <th>Lý do</th>
-                    <th>Trạng thái</th>
-                    <th class="text-end">Thao tác</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var d in Model)
-                {
-                    <tr>
-                        <td>
-                            <div class="fw-semibold">@d.NguoiDangKy?.HoTen</div>
-                            <small class="text-muted">@d.NguoiDangKy?.VaiTro (@d.NguoiDangKy?.MaSo)</small>
-                        </td>
-                        <td>
-                            <div>@d.NgaySuDung.ToString("dd/MM/yyyy") (@d.Buoi)</div>
-                            <small class="text-muted">@d.GioBatDau.ToString(@"hh\:mm") - @d.GioKetThuc.ToString(@"hh\:mm")</small>
-                        </td>
-                        <td class="fw-semibold">@d.PhongHoc?.MaPhong</td>
-                        <td>
-                            <div>@d.TenLop</div>
-                            <small class="text-muted">@d.MonHoc</small>
-                        </td>
-                        <td>@d.LyDo</td>
-                        <td>
-                            @if (d.TrangThai == "ChoDuyet")
-                            {
-                                <span class="badge bg-warning-subtle text-warning-emphasis">Chờ duyệt</span>
-                            }
-                            else if (d.TrangThai == "DaDuyet")
-                            {
-                                <span class="badge bg-success-subtle text-success">Đã duyệt</span>
-                            }
-                            else if (d.TrangThai == "TuChoi")
-                            {
-                                <span class="badge bg-danger-subtle text-danger">Từ chối</span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-secondary-subtle text-secondary">Đã hủy</span>
-                            }
-                        </td>
-                        <td class="text-end">
-                            @if (d.TrangThai == "ChoDuyet")
-                            {
-                                <form asp-action="ApproveConfirm" asp-route-id="@d.Id" method="post" class="d-inline">
-                                    <button type="submit" class="btn btn-success btn-sm">Duyệt</button>
-                                </form>
-                                <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#rejectModal_@d.Id">
-                                    Từ chối
-                                </button>
-
-                                <div class="modal fade text-start" id="rejectModal_@d.Id" tabindex="-1">
-                                    <div class="modal-dialog">
-                                        <div class="modal-content">
-                                            <form asp-action="Reject" method="post">
-                                                <input type="hidden" name="id" value="@d.Id" />
-                                                <div class="modal-header">
-                                                    <h6 class="modal-title fw-bold">Từ chối đơn đăng ký #@d.Id</h6>
-                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                                </div>
-                                                <div class="modal-body">
-                                                    <label class="form-label small fw-semibold">Lý do từ chối</label>
-                                                    <input type="text" name="lyDoTuChoi" class="form-control" placeholder="Nhập lý do từ chối..." required />
-                                                </div>
-                                                <div class="modal-footer">
-                                                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
-                                                    <button type="submit" class="btn btn-danger btn-sm">Xác nhận từ chối</button>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
-                                </div>
-                            }
-                            else
-                            {
-                                <span class="text-muted small">@(d.LyDoTuChoi ?? "--")</span>
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+@if (!list.Any())
+{
+    <div class="card-clean">
+        <div class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <div class="empty-state-title">Không có đơn đăng ký nào</div>
+            <div class="small">Thử chọn trạng thái khác để xem các đơn đã xử lý.</div>
+        </div>
     </div>
-</div>
+}
+else
+{
+    <div class="card-clean overflow-hidden d-none d-md-block">
+        <div class="table-responsive">
+            <table class="table table-app align-middle">
+                <thead>
+                    <tr>
+                        <th>Người đăng ký</th>
+                        <th>Ngày / Giờ</th>
+                        <th>Phòng</th>
+                        <th>Lớp / Môn học</th>
+                        <th>Lý do</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in list)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@d.NguoiDangKy?.HoTen</div>
+                                <small class="text-muted">@d.NguoiDangKy?.VaiTro (@d.NguoiDangKy?.MaSo)</small>
+                            </td>
+                            <td class="text-nowrap">
+                                <div class="fw-semibold">@d.NgaySuDung.ToString("dd/MM/yyyy") (@d.Buoi)</div>
+                                <small class="text-muted">@d.GioBatDau.ToString(@"hh\:mm") - @d.GioKetThuc.ToString(@"hh\:mm")</small>
+                            </td>
+                            <td class="fw-semibold">@d.PhongHoc?.MaPhong</td>
+                            <td>
+                                <div class="fw-semibold">@d.TenLop</div>
+                                <small class="text-muted">@d.MonHoc</small>
+                            </td>
+                            <td>@d.LyDo</td>
+                            <td>
+                                @if (d.TrangThai == "ChoDuyet")
+                                {
+                                    <span class="status-badge status-badge--warning"><i class="bi bi-hourglass-split"></i> Chờ duyệt</span>
+                                }
+                                else if (d.TrangThai == "DaDuyet")
+                                {
+                                    <span class="status-badge status-badge--success"><i class="bi bi-check-circle-fill"></i> Đã duyệt</span>
+                                }
+                                else if (d.TrangThai == "TuChoi")
+                                {
+                                    <span class="status-badge status-badge--danger"><i class="bi bi-x-circle-fill"></i> Từ chối</span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge status-badge--muted">Đã hủy</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                @if (d.TrangThai == "ChoDuyet")
+                                {
+                                    <form asp-action="ApproveConfirm" asp-route-id="@d.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-success btn-sm">
+                                            <i class="bi bi-check-lg me-1"></i> Duyệt
+                                        </button>
+                                    </form>
+                                    <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#rejectModal_@d.Id">
+                                        <i class="bi bi-x-lg me-1"></i> Từ chối
+                                    </button>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">@(d.LyDoTuChoi ?? "--")</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="d-flex flex-column gap-3 d-md-none">
+        @foreach (var d in list)
+        {
+            <div class="card-clean p-3">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <div class="fw-bold">@d.PhongHoc?.MaPhong · @d.TenLop</div>
+                        <small class="text-muted">@d.NguoiDangKy?.HoTen (@d.NguoiDangKy?.MaSo)</small>
+                    </div>
+                    @if (d.TrangThai == "ChoDuyet")
+                    {
+                        <span class="status-badge status-badge--warning">Chờ duyệt</span>
+                    }
+                    else if (d.TrangThai == "DaDuyet")
+                    {
+                        <span class="status-badge status-badge--success">Đã duyệt</span>
+                    }
+                    else if (d.TrangThai == "TuChoi")
+                    {
+                        <span class="status-badge status-badge--danger">Từ chối</span>
+                    }
+                    else
+                    {
+                        <span class="status-badge status-badge--muted">Đã hủy</span>
+                    }
+                </div>
+                <div class="small mb-2">
+                    <div><i class="bi bi-calendar3 me-1 text-muted"></i> @d.NgaySuDung.ToString("dd/MM/yyyy") (@d.Buoi) · @d.GioBatDau.ToString(@"hh\:mm") - @d.GioKetThuc.ToString(@"hh\:mm")</div>
+                    <div><i class="bi bi-book me-1 text-muted"></i> @d.MonHoc</div>
+                    <div class="text-muted mt-1">@d.LyDo</div>
+                </div>
+                @if (d.TrangThai == "ChoDuyet")
+                {
+                    <div class="d-flex gap-2 pt-2 border-top">
+                        <form asp-action="ApproveConfirm" asp-route-id="@d.Id" method="post" class="flex-fill">
+                            <button type="submit" class="btn btn-success btn-sm w-100"><i class="bi bi-check-lg me-1"></i> Duyệt</button>
+                        </form>
+                        <button type="button" class="btn btn-outline-danger btn-sm flex-fill" data-bs-toggle="modal" data-bs-target="#rejectModal_@d.Id">
+                            <i class="bi bi-x-lg me-1"></i> Từ chối
+                        </button>
+                    </div>
+                }
+                else if (!string.IsNullOrWhiteSpace(d.LyDoTuChoi))
+                {
+                    <div class="small text-danger pt-2 border-top">Lý do từ chối: @d.LyDoTuChoi</div>
+                }
+            </div>
+        }
+    </div>
+
+    @foreach (var d in list.Where(x => x.TrangThai == "ChoDuyet"))
+    {
+        <div class="modal fade" id="rejectModal_@d.Id" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <form asp-action="Reject" method="post">
+                        <input type="hidden" name="id" value="@d.Id" />
+                        <div class="modal-header">
+                            <h6 class="modal-title fw-bold">Từ chối đơn đăng ký #@d.Id</h6>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                        </div>
+                        <div class="modal-body">
+                            <label class="form-label small">Lý do từ chối *</label>
+                            <input type="text" name="lyDoTuChoi" class="form-control" placeholder="Nhập lý do từ chối..." required />
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                            <button type="submit" class="btn btn-danger btn-sm">Xác nhận từ chối</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+}

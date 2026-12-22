@@ -3,43 +3,52 @@
     ViewData["Title"] = "Quản lý danh sách phòng học";
 }
 
-<div class="card-clean p-3 mb-3">
+<div class="page-header">
+    <div>
+        <h2 class="page-header-title">Quản lý phòng học</h2>
+        <p class="page-header-sub">Danh sách phòng học theo cơ sở, sức chứa và trạng thái hoạt động</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i> Thêm phòng học
+    </a>
+</div>
+
+<div class="filter-bar">
     <form method="get" class="row g-2 align-items-end">
         <div class="col-md-4">
-            <label class="form-label small fw-semibold mb-1">Tìm phòng</label>
+            <label class="form-label small mb-1">Tìm phòng</label>
             <input type="text" name="keyword" value="@ViewBag.Keyword" class="form-control form-control-sm" placeholder="Mã hoặc tên phòng..." />
         </div>
-        <div class="col-md-3">
-            <label class="form-label small fw-semibold mb-1">Cơ sở</label>
+        <div class="col-sm-6 col-md-3">
+            <label class="form-label small mb-1">Cơ sở</label>
             <select name="coSo" class="form-select form-select-sm">
-                <option value="">-- Tất cả cơ sở --</option>
+                <option value="">Tất cả cơ sở</option>
                 <option value="Phúc diễn" selected="@(ViewBag.CoSo == "Phúc diễn")">Phúc diễn</option>
                 <option value="Dinhle" selected="@(ViewBag.CoSo == "Dinhle")">Đinh lê (Dinhle)</option>
                 <option value="Cầu Giấy" selected="@(ViewBag.CoSo == "Cầu Giấy")">Cầu Giấy</option>
                 <option value="Online" selected="@(ViewBag.CoSo == "Online")">Online</option>
             </select>
         </div>
-        <div class="col-md-2">
-            <label class="form-label small fw-semibold mb-1">Trạng thái</label>
+        <div class="col-sm-6 col-md-2">
+            <label class="form-label small mb-1">Trạng thái</label>
             <select name="trangThai" class="form-select form-select-sm">
-                <option value="">-- Tất cả --</option>
+                <option value="">Tất cả</option>
                 <option value="HoatDong" selected="@(ViewBag.TrangThai == "HoatDong")">Hoạt động</option>
                 <option value="BaoTri" selected="@(ViewBag.TrangThai == "BaoTri")">Bảo trì</option>
                 <option value="NgungHoatDong" selected="@(ViewBag.TrangThai == "NgungHoatDong")">Ngừng hoạt động</option>
             </select>
         </div>
         <div class="col-md-3 d-flex gap-2 justify-content-md-end">
-            <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search"></i> Lọc</button>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search me-1"></i> Lọc</button>
             <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Đặt lại</a>
-            <a asp-action="Create" class="btn btn-success btn-sm"><i class="bi bi-plus-lg"></i> Thêm phòng</a>
         </div>
     </form>
 </div>
 
 <div class="card-clean overflow-hidden">
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
+        <table class="table table-app align-middle">
+            <thead>
                 <tr>
                     <th>Mã phòng</th>
                     <th>Tên phòng</th>
@@ -52,44 +61,63 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var p in Model)
+                @if (!Model.Any())
                 {
                     <tr>
-                        <td class="fw-semibold">@p.MaPhong</td>
-                        <td>@p.TenPhong</td>
-                        <td>@(p.CoSo == "Dinhle" ? "Đinh lê" : p.CoSo)</td>
-                        <td>@p.LoaiPhong</td>
-                        <td>@p.SucChua chỗ</td>
-                        <td>
-                            <a asp-controller="Equipments" asp-action="Index" asp-route-phongHocId="@p.Id" class="badge bg-secondary-subtle text-dark text-decoration-none">
-                                @p.TrangThietBis.Count thiết bị
-                            </a>
-                        </td>
-                        <td>
-                            @if (p.TrangThai == "HoatDong")
-                            {
-                                <span class="badge bg-success-subtle text-success">Hoạt động</span>
-                            }
-                            else if (p.TrangThai == "BaoTri")
-                            {
-                                <span class="badge bg-warning-subtle text-warning-emphasis">Đang bảo trì</span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-secondary-subtle text-secondary">Ngừng hoạt động</span>
-                            }
-                        </td>
-                        <td class="text-end">
-                            <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-outline-primary btn-sm">
-                                <i class="bi bi-pencil"></i> Sửa
-                            </a>
-                            <form asp-action="ToggleStatus" asp-route-id="@p.Id" method="post" class="d-inline">
-                                <button type="submit" class="btn btn-sm @(p.TrangThai == "HoatDong" ? "btn-outline-warning" : "btn-outline-success")">
-                                    @(p.TrangThai == "HoatDong" ? "Bảo trì" : "Mở lại")
-                                </button>
-                            </form>
+                        <td colspan="8">
+                            <div class="empty-state">
+                                <i class="bi bi-door-closed"></i>
+                                <div class="empty-state-title">Chưa có phòng học phù hợp</div>
+                                <div class="small">Thử đổi bộ lọc hoặc bấm Thêm phòng học.</div>
+                            </div>
                         </td>
                     </tr>
+                }
+                else
+                {
+                    foreach (var p in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@p.MaPhong</td>
+                            <td>@p.TenPhong</td>
+                            <td>@(p.CoSo == "Dinhle" ? "Đinh lê" : p.CoSo)</td>
+                            <td>@p.LoaiPhong</td>
+                            <td>@p.SucChua chỗ</td>
+                            <td>
+                                <a asp-controller="Equipments" asp-action="Index" asp-route-phongHocId="@p.Id" class="status-badge status-badge--navy text-decoration-none">
+                                    <i class="bi bi-pc-display"></i> @p.TrangThietBis.Count thiết bị
+                                </a>
+                            </td>
+                            <td>
+                                @if (p.TrangThai == "HoatDong")
+                                {
+                                    <span class="status-badge status-badge--success"><i class="bi bi-check-circle-fill"></i> Hoạt động</span>
+                                }
+                                else if (p.TrangThai == "BaoTri")
+                                {
+                                    <span class="status-badge status-badge--warning"><i class="bi bi-tools"></i> Đang bảo trì</span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge status-badge--muted">Ngừng hoạt động</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-outline-navy btn-sm">
+                                    <i class="bi bi-pencil me-1"></i> Sửa
+                                </a>
+                                <form asp-action="ToggleStatus" asp-route-id="@p.Id" method="post" class="d-inline"
+                                      data-confirm="@(p.TrangThai == "HoatDong" ? $"Chuyển phòng {p.MaPhong} sang trạng thái Đang bảo trì?" : $"Mở lại hoạt động cho phòng {p.MaPhong}?")"
+                                      data-confirm-title="@(p.TrangThai == "HoatDong" ? "Xác nhận bảo trì phòng" : "Xác nhận mở lại phòng")"
+                                      data-confirm-ok="@(p.TrangThai == "HoatDong" ? "Chuyển bảo trì" : "Mở lại")"
+                                      data-confirm-class="@(p.TrangThai == "HoatDong" ? "btn-warning" : "btn-success")">
+                                    <button type="submit" class="btn btn-sm @(p.TrangThai == "HoatDong" ? "btn-outline-warning" : "btn-outline-success")">
+                                        <i class="bi @(p.TrangThai == "HoatDong" ? "bi-tools" : "bi-check-lg") me-1"></i> @(p.TrangThai == "HoatDong" ? "Bảo trì" : "Mở lại")
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
                 }
             </tbody>
         </table>
