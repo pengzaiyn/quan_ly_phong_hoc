@@ -7,7 +7,7 @@ using QLPhongHoc_VietMy.Models;
 
 namespace QLPhongHoc_VietMy.Controllers;
 
-[Authorize]
+[AllowAnonymous]
 public class TimetableController : Controller
 {
     private readonly ApplicationDbContext _db;
@@ -95,8 +95,30 @@ public class TimetableController : Controller
             Nguon = l.DangKyPhongId.HasValue ? "DangKy" : "LichPhong"
         }).ToList();
 
+        var stripStart = moc.AddDays(-3);
+        var stripEnd = moc.AddDays(3);
+        var stripQuery = _db.LichPhongs.Include(l => l.DangKyPhong).AsQueryable();
+        if (role == "GiangVien" && !xemTatCa)
+        {
+            stripQuery = stripQuery.Where(l =>
+                l.TenGiangVien == hoTen ||
+                (l.DangKyPhong != null && l.DangKyPhong.NguoiDangKyId == userId));
+        }
+        if (!string.IsNullOrWhiteSpace(coSo))
+            stripQuery = stripQuery.Where(l => l.PhongHoc != null && l.PhongHoc.CoSo == coSo);
+        if (!string.IsNullOrWhiteSpace(buoi))
+            stripQuery = stripQuery.Where(l => l.Buoi == buoi);
+
+        var activeDates = (await stripQuery
+            .Where(l => l.NgayHoc >= stripStart && l.NgayHoc <= stripEnd)
+            .Select(l => l.NgayHoc)
+            .Distinct()
+            .ToListAsync()).Select(d => d.Date).ToHashSet();
+
         ViewBag.Role = role;
         ViewBag.Ngay = ngay?.ToString("yyyy-MM-dd");
+        ViewBag.SelectedDate = moc;
+        ViewBag.ActiveDates = activeDates;
         ViewBag.CoSo = coSo;
         ViewBag.Buoi = buoi;
         ViewBag.Keyword = keyword;
