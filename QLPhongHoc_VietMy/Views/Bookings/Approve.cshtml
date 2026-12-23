@@ -60,8 +60,17 @@ else
                     {
                         <tr>
                             <td>
-                                <div class="fw-semibold">@d.NguoiDangKy?.HoTen</div>
-                                <small class="text-muted">@d.NguoiDangKy?.VaiTro (@d.NguoiDangKy?.MaSo)</small>
+                                @if (d.NguoiDangKy != null)
+                                {
+                                    <div class="fw-semibold">@d.NguoiDangKy.HoTen</div>
+                                    <small class="text-muted">Giảng viên (@d.NguoiDangKy.MaSo)</small>
+                                }
+                                else
+                                {
+                                    <div class="fw-semibold">@d.TenNguoiDangKy</div>
+                                    <small class="text-muted">Sinh viên (@d.MaNguoiDangKy)</small>
+                                    <div class="small text-muted">@d.LienHe</div>
+                                }
                             </td>
                             <td class="text-nowrap">
                                 <div class="fw-semibold">@d.NgaySuDung.ToString("dd/MM/yyyy") (@d.Buoi)</div>
@@ -122,7 +131,14 @@ else
                 <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                     <div>
                         <div class="fw-bold">@d.PhongHoc?.MaPhong · @d.TenLop</div>
-                        <small class="text-muted">@d.NguoiDangKy?.HoTen (@d.NguoiDangKy?.MaSo)</small>
+                        @if (d.NguoiDangKy != null)
+                        {
+                            <small class="text-muted">@d.NguoiDangKy.HoTen (GV · @d.NguoiDangKy.MaSo)</small>
+                        }
+                        else
+                        {
+                            <small class="text-muted">@d.TenNguoiDangKy (SV · @d.MaNguoiDangKy · @d.LienHe)</small>
+                        }
                     </div>
                     @if (d.TrangThai == "ChoDuyet")
                     {

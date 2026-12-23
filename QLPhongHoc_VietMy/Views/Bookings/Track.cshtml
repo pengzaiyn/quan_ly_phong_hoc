@@ -1,0 +1,149 @@
+@model IEnumerable<QLPhongHoc_VietMy.Models.DangKyPhong>
+@{
+    ViewData["Title"] = "Tra cứu đơn đăng ký phòng";
+    var list = Model.ToList();
+    var daTim = ViewBag.DaTim is bool b && b;
+}
+
+<div class="page-header">
+    <div>
+        <h2 class="page-header-title">Tra cứu đơn đăng ký</h2>
+        <p class="page-header-sub">Nhập đúng Mã đơn và MSSV (hoặc Email/SĐT đã đăng ký) để xem trạng thái hoặc hủy đơn chờ duyệt</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i> Đăng ký phòng mới
+    </a>
+</div>
+
+<div class="filter-bar">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-sm-4 col-md-3">
+            <label class="form-label small mb-1">Mã đơn *</label>
+            <input type="number" name="maDon" value="@ViewBag.MaDon" min="1" class="form-control form-control-sm" placeholder="vd: 4" required />
+        </div>
+        <div class="col-sm-8 col-md-6">
+            <label class="form-label small mb-1">MSSV hoặc Email / SĐT đã đăng ký *</label>
+            <input type="text" name="maSo" value="@ViewBag.MaSo" class="form-control form-control-sm" placeholder="vd: 61112420252 hoặc email@caodangvietmy.edu.vn" required />
+        </div>
+        <div class="col-md-3 d-flex gap-2 justify-content-md-end">
+            <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search me-1"></i> Tra cứu</button>
+            <a asp-action="Track" class="btn btn-outline-secondary btn-sm">Đặt lại</a>
+        </div>
+    </form>
+</div>
+
+@if (ViewBag.Error != null)
+{
+    <div class="app-alert app-alert--danger">
+        <i class="bi bi-exclamation-circle-fill flex-shrink-0"></i>
+        <span>@ViewBag.Error</span>
+    </div>
+}
+
+@if (!daTim)
+{
+    <div class="card-clean">
+        <div class="empty-state">
+            <i class="bi bi-clipboard-check"></i>
+            <div class="empty-state-title">Nhập Mã đơn và MSSV để tra cứu</div>
+            <div class="small">Ví dụ dùng thử: Mã đơn <code>4</code>, MSSV <code>61112420252</code>.</div>
+        </div>
+    </div>
+}
+else if (!list.Any())
+{
+    <div class="card-clean">
+        <div class="empty-state">
+            <i class="bi bi-search"></i>
+            <div class="empty-state-title">Không tìm thấy đơn đăng ký phù hợp</div>
+            <div class="small">Vui lòng kiểm tra lại Mã đơn và MSSV hoặc Email/SĐT đã nhập khi gửi đơn.</div>
+        </div>
+    </div>
+}
+else
+{
+    foreach (var d in list)
+    {
+        <div class="form-section">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 pb-3 mb-3 border-bottom">
+                <div>
+                    <div class="fw-bold fs-5">Đơn đăng ký #@d.Id — Phòng @d.PhongHoc?.MaPhong</div>
+                    <div class="small text-muted">Người đăng ký: <strong>@d.TenNguoiDangKy</strong> (MSSV: @d.MaNguoiDangKy) · Liên hệ: @d.LienHe</div>
+                </div>
+                @if (d.TrangThai == "ChoDuyet")
+                {
+                    <span class="status-badge status-badge--warning"><i class="bi bi-hourglass-split"></i> Chờ duyệt</span>
+                }
+                else if (d.TrangThai == "DaDuyet")
+                {
+                    <span class="status-badge status-badge--success"><i class="bi bi-check-circle-fill"></i> Đã duyệt</span>
+                }
+                else if (d.TrangThai == "TuChoi")
+                {
+                    <span class="status-badge status-badge--danger"><i class="bi bi-x-circle-fill"></i> Từ chối</span>
+                }
+                else
+                {
+                    <span class="status-badge status-badge--muted">Đã hủy</span>
+                }
+            </div>
+
+            <div class="row g-3 small mb-3">
+                <div class="col-sm-6 col-md-3">
+                    <div class="text-muted">Ngày sử dụng</div>
+                    <div class="fw-semibold">@d.NgaySuDung.ToString("dd/MM/yyyy") (@d.Buoi)</div>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                    <div class="text-muted">Khung giờ</div>
+                    <div class="fw-semibold">@d.GioBatDau.ToString(@"hh\:mm") - @d.GioKetThuc.ToString(@"hh\:mm")</div>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                    <div class="text-muted">Lớp / Nhóm</div>
+                    <div class="fw-semibold">@d.TenLop</div>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                    <div class="text-muted">Môn học / Nội dung</div>
+                    <div class="fw-semibold">@d.MonHoc</div>
+                </div>
+                <div class="col-12">
+                    <div class="text-muted">Lý do đăng ký</div>
+                    <div>@d.LyDo</div>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(d.GhiChu))
+                {
+                    <div class="col-12">
+                        <div class="text-muted">Ghi chú</div>
+                        <div>@d.GhiChu</div>
+                    </div>
+                }
+                @if (!string.IsNullOrWhiteSpace(d.LyDoTuChoi))
+                {
+                    <div class="col-12">
+                        <div class="app-alert app-alert--danger mb-0 py-2">
+                            <i class="bi bi-exclamation-circle-fill flex-shrink-0"></i>
+                            <span>Lý do từ chối: <strong>@d.LyDoTuChoi</strong></span>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @if (d.TrangThai == "ChoDuyet")
+            {
+                <div class="pt-3 border-top">
+                    <form asp-action="CancelGuest" method="post" class="d-inline"
+                          data-confirm="@($"Bạn chắc chắn muốn hủy đơn đăng ký #{d.Id}?")"
+                          data-confirm-title="Xác nhận hủy đơn"
+                          data-confirm-ok="Hủy đơn"
+                          data-confirm-class="btn-danger">
+                        <input type="hidden" name="id" value="@d.Id" />
+                        <input type="hidden" name="maSo" value="@ViewBag.MaSo" />
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-x-circle me-1"></i> Hủy đơn này
+                        </button>
+                    </form>
+                </div>
+            }
+        </div>
+    }
+}
+

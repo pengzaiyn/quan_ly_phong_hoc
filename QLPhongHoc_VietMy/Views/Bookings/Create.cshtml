@@ -2,21 +2,54 @@
 @{
     ViewData["Title"] = "Đăng ký sử dụng phòng học";
     var phongs = ViewBag.PhongHocs as List<QLPhongHoc_VietMy.Models.PhongHoc> ?? new();
+    var isLecturer = User.Identity?.IsAuthenticated == true && User.IsInRole("GiangVien");
 }
 
 <div class="page-header">
     <div>
         <h2 class="page-header-title">Đăng ký phòng học</h2>
-        <p class="page-header-sub">Gửi yêu cầu sử dụng phòng học trống cho lớp hoặc nhóm</p>
+        <p class="page-header-sub">
+            @(isLecturer ? "Gửi yêu cầu sử dụng phòng học trống cho lớp hoặc học phần" : "Sinh viên gửi yêu cầu mượn phòng không cần đăng nhập — hệ thống sẽ cấp mã đơn để tra cứu")
+        </p>
     </div>
-    <a asp-action="MyBookings" class="btn btn-outline-secondary btn-sm">
-        <i class="bi bi-clipboard-check me-1"></i> Đơn của tôi
-    </a>
+    @if (isLecturer)
+    {
+        <a asp-action="MyBookings" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-clipboard-check me-1"></i> Đơn của tôi
+        </a>
+    }
+    else
+    {
+        <a asp-action="Track" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-search me-1"></i> Tra cứu đơn đăng ký
+        </a>
+    }
 </div>
 
 <div class="form-section" style="max-width: 780px;">
     <form asp-action="Create" method="post">
         <div asp-validation-summary="All" class="text-danger small mb-3"></div>
+
+        @if (!isLecturer)
+        {
+            <div class="form-section-title">
+                <i class="bi bi-person-vcard text-primary"></i> Thông tin sinh viên đăng ký
+            </div>
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label class="form-label small">Họ và tên *</label>
+                    <input asp-for="TenNguoiDangKy" class="form-control" placeholder="vd: Nguyễn Văn A" required />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small">Mã số sinh viên (MSSV) *</label>
+                    <input asp-for="MaNguoiDangKy" class="form-control" placeholder="vd: 61112420252" required />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small">Email hoặc SĐT liên hệ *</label>
+                    <input asp-for="LienHe" class="form-control" placeholder="vd: email@caodangvietmy.edu.vn" required />
+                </div>
+            </div>
+        }
 
         <div class="form-section-title">
             <i class="bi bi-clock text-primary"></i> Thời gian &amp; Phòng học
@@ -64,11 +97,11 @@
         <div class="row g-3">
             <div class="col-12">
                 <label class="form-label small">Môn học / Nội dung *</label>
-                <input asp-for="MonHoc" class="form-control" placeholder="vd: Thực hành triển khai và đào tạo phần mềm" required />
+                <input asp-for="MonHoc" class="form-control" placeholder="vd: Ôn tập đồ án môn học" required />
             </div>
             <div class="col-12">
                 <label class="form-label small">Lý do đăng ký *</label>
-                <input asp-for="LyDo" class="form-control" placeholder="vd: Ôn tập đồ án nhóm / Học bù / Sinh hoạt CLB" required />
+                <input asp-for="LyDo" class="form-control" placeholder="vd: Họp nhóm / Sinh hoạt CLB / Học bù" required />
             </div>
             <div class="col-12">
                 <label class="form-label small">Ghi chú thêm</label>
@@ -78,7 +111,14 @@
 
         <div class="mt-4 pt-3 border-top d-flex flex-wrap gap-2">
             <button type="submit" class="btn btn-primary"><i class="bi bi-send me-1"></i> Gửi đăng ký</button>
-            <a asp-action="MyBookings" class="btn btn-outline-secondary">Xem đơn của tôi</a>
+            @if (isLecturer)
+            {
+                <a asp-action="MyBookings" class="btn btn-outline-secondary">Xem đơn của tôi</a>
+            }
+            else
+            {
+                <a asp-action="Track" class="btn btn-outline-secondary">Tra cứu đơn đã gửi</a>
+            }
         </div>
     </form>
 </div>
