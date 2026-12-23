@@ -5,6 +5,11 @@
     var cheDo = ViewBag.CheDo as string ?? "tuan";
     var tuanBatDau = ViewBag.TuanBatDau is DateTime d1 ? d1.Date : DateTime.Today;
     var tuanKetThuc = ViewBag.TuanKetThuc is DateTime d2 ? d2.Date : tuanBatDau.AddDays(6);
+    var selectedDate = ViewBag.SelectedDate is DateTime d3 ? d3.Date : DateTime.Today;
+    var activeDates = ViewBag.ActiveDates as HashSet<DateTime> ?? new HashSet<DateTime>();
+    var dayHeading = selectedDate.DayOfWeek == DayOfWeek.Sunday
+        ? $"CHỦ NHẬT, {selectedDate:dd/MM/yyyy}"
+        : $"THỨ {(int)selectedDate.DayOfWeek + 1}, {selectedDate:dd/MM/yyyy}";
     var items = Model.ToList();
     var indexedItems = items.Select((item, index) => new { Item = item, Id = index + 1 }).ToList();
     var byDate = indexedItems.GroupBy(x => x.Item.Ngay.Date).ToDictionary(g => g.Key, g => g.ToList());
@@ -115,47 +120,63 @@
     </form>
 </div>
 
+<div class="day-picker">
+    <div class="day-picker-title">@dayHeading</div>
+    <div class="day-picker-strip">
+        <a asp-action="Index"
+           asp-route-cheDo="@cheDo"
+           asp-route-ngay="@selectedDate.AddDays(cheDo == "tuan" ? -7 : -1).ToString("yyyy-MM-dd")"
+           asp-route-coSo="@ViewBag.CoSo"
+           asp-route-buoi="@ViewBag.Buoi"
+           asp-route-keyword="@ViewBag.Keyword"
+           asp-route-xemTatCa="@xemTatCa"
+           class="day-nav-btn"
+           title="@(cheDo == "tuan" ? "Tuần trước" : "Ngày trước")">
+            <i class="bi bi-chevron-left"></i>
+        </a>
+        @for (var offset = -3; offset <= 3; offset++)
+        {
+            var pillDate = selectedDate.AddDays(offset).Date;
+            var isSelected = pillDate == selectedDate;
+            var isToday = pillDate == DateTime.Today;
+            var isSunday = pillDate.DayOfWeek == DayOfWeek.Sunday;
+            var hasClass = activeDates.Contains(pillDate);
+            <a asp-action="Index"
+               asp-route-cheDo="@cheDo"
+               asp-route-ngay="@pillDate.ToString("yyyy-MM-dd")"
+               asp-route-coSo="@ViewBag.CoSo"
+               asp-route-buoi="@ViewBag.Buoi"
+               asp-route-keyword="@ViewBag.Keyword"
+               asp-route-xemTatCa="@xemTatCa"
+               class="day-pill @(isSelected ? "is-active" : "") @(isSunday && !isSelected ? "is-sunday" : "")">
+                <span>@(isToday ? "HÔM NAY" : pillDate.ToString("dd/MM"))</span>
+                @if (hasClass)
+                {
+                    <span class="day-pill-dot"></span>
+                }
+            </a>
+        }
+        <a asp-action="Index"
+           asp-route-cheDo="@cheDo"
+           asp-route-ngay="@selectedDate.AddDays(cheDo == "tuan" ? 7 : 1).ToString("yyyy-MM-dd")"
+           asp-route-coSo="@ViewBag.CoSo"
+           asp-route-buoi="@ViewBag.Buoi"
+           asp-route-keyword="@ViewBag.Keyword"
+           asp-route-xemTatCa="@xemTatCa"
+           class="day-nav-btn"
+           title="@(cheDo == "tuan" ? "Tuần sau" : "Ngày sau")">
+            <i class="bi bi-chevron-right"></i>
+        </a>
+    </div>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mt-3 small">
+        <span class="status-badge status-badge--info">Sáng</span>
+        <span class="status-badge status-badge--warning">Chiều</span>
+        <span class="status-badge status-badge--navy">Tối</span>
+    </div>
+</div>
+
 @if (cheDo == "tuan")
 {
-    <div class="tt-toolbar">
-        <div class="btn-group btn-group-sm" role="group">
-            <a asp-action="Index"
-               asp-route-cheDo="tuan"
-               asp-route-ngay="@tuanBatDau.AddDays(-7).ToString("yyyy-MM-dd")"
-               asp-route-coSo="@ViewBag.CoSo"
-               asp-route-buoi="@ViewBag.Buoi"
-               asp-route-keyword="@ViewBag.Keyword"
-               asp-route-xemTatCa="@xemTatCa"
-               class="btn btn-outline-secondary">
-                <i class="bi bi-chevron-left"></i> Tuần trước
-            </a>
-            <a asp-action="Index"
-               asp-route-cheDo="tuan"
-               asp-route-ngay="@DateTime.Today.ToString("yyyy-MM-dd")"
-               asp-route-coSo="@ViewBag.CoSo"
-               asp-route-buoi="@ViewBag.Buoi"
-               asp-route-keyword="@ViewBag.Keyword"
-               asp-route-xemTatCa="@xemTatCa"
-               class="btn btn-outline-navy">
-                Tuần này
-            </a>
-            <a asp-action="Index"
-               asp-route-cheDo="tuan"
-               asp-route-ngay="@tuanBatDau.AddDays(7).ToString("yyyy-MM-dd")"
-               asp-route-coSo="@ViewBag.CoSo"
-               asp-route-buoi="@ViewBag.Buoi"
-               asp-route-keyword="@ViewBag.Keyword"
-               asp-route-xemTatCa="@xemTatCa"
-               class="btn btn-outline-secondary">
-                Tuần sau <i class="bi bi-chevron-right"></i>
-            </a>
-        </div>
-        <div class="d-flex flex-wrap gap-3 small text-muted">
-            <span><span class="status-badge status-badge--info">Sáng</span></span>
-            <span><span class="status-badge status-badge--warning">Chiều</span></span>
-            <span><span class="status-badge status-badge--navy">Tối</span></span>
-        </div>
-    </div>
 
     <div class="tt-grid-wrap d-none d-md-block">
         <table class="tt-grid">
@@ -165,7 +186,7 @@
                     @for (var i = 0; i < 7; i++)
                     {
                         var d = tuanBatDau.AddDays(i);
-                        var isToday = d.Date == DateTime.Today;
+                        var isToday = d.Date == selectedDate;
                         <th class="@(isToday ? "tt-today" : "")">
                             <div>@tenThu[i]</div>
                             <small class="fw-normal @(isToday ? "" : "text-muted")">@d.ToString("dd/MM")</small>
@@ -184,7 +205,7 @@
                         @for (var i = 0; i < 7; i++)
                         {
                             var d = tuanBatDau.AddDays(i).Date;
-                            var isToday = d == DateTime.Today;
+                            var isToday = d == selectedDate;
                             var cellItems = byDate.ContainsKey(d)
                                 ? byDate[d].Where(x => x.Item.Buoi == buoiItem.Key).ToList()
                                 : new();
