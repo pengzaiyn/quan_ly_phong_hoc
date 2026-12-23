@@ -851,7 +851,9 @@ body {
     justify-content: center;
     gap: 8px;
     overflow-x: auto;
-    padding: 2px 0;
+    max-width: 100%;
+    padding: 4px 2px;
+    -webkit-overflow-scrolling: touch;
 }
 
 .day-nav-btn {
@@ -1100,7 +1102,43 @@ body {
     }
 }
 
+@media (max-width: 767.98px) {
+    .day-picker {
+        padding: 12px;
+        max-width: 100%;
+        overflow: hidden;
+    }
+
+    .day-picker-title {
+        font-size: 1.1rem;
+    }
+
+    .day-picker-strip {
+        justify-content: flex-start;
+    }
+
+    .day-pill {
+        min-width: 68px;
+        height: 44px;
+        padding: 0 12px 4px;
+        font-size: 0.8rem;
+    }
+
+    .day-pill.is-active {
+        padding: 0 16px 4px;
+    }
+}
+
 @media (max-width: 575.98px) {
+    .app-topbar {
+        gap: 8px;
+        padding: 0 12px;
+    }
+
+    .topbar-title {
+        font-size: 0.95rem;
+    }
+
     .login-card {
         padding: 24px 20px;
     }
