@@ -6,7 +6,7 @@
 <div class="page-header">
     <div>
         <h2 class="page-header-title">Thêm tài khoản người dùng</h2>
-        <p class="page-header-sub">Tạo tài khoản mới cho Quản trị viên, Giảng viên hoặc Sinh viên</p>
+        <p class="page-header-sub">Tạo tài khoản mới cho Quản trị viên hoặc Giảng viên</p>
     </div>
     <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
         <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách
@@ -23,12 +23,11 @@
         <div class="row g-3">
             <div class="col-md-6">
                 <label class="form-label small">Mã số *</label>
-                <input asp-for="MaSo" class="form-control" placeholder="vd: SV003 hoặc GV006" required />
+                <input asp-for="MaSo" class="form-control" placeholder="vd: GV006 hoặc AD002" required />
             </div>
             <div class="col-md-6">
                 <label class="form-label small">Vai trò *</label>
                 <select asp-for="VaiTro" class="form-select">
-                    <option value="SinhVien">Sinh viên</option>
                     <option value="GiangVien">Giảng viên</option>
                     <option value="Admin">Admin</option>
                 </select>

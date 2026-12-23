@@ -6,7 +6,7 @@
 <div class="page-header">
     <div>
         <h2 class="page-header-title">Quản lý người dùng</h2>
-        <p class="page-header-sub">Danh sách tài khoản Quản trị viên, Giảng viên và Sinh viên</p>
+        <p class="page-header-sub">Danh sách tài khoản Quản trị viên và Giảng viên</p>
     </div>
     <a asp-action="Create" class="btn btn-primary btn-sm">
         <i class="bi bi-plus-lg me-1"></i> Thêm người dùng
@@ -25,7 +25,6 @@
                 <option value="">Tất cả</option>
                 <option value="Admin" selected="@(ViewBag.VaiTro == "Admin")">Admin</option>
                 <option value="GiangVien" selected="@(ViewBag.VaiTro == "GiangVien")">Giảng viên</option>
-                <option value="SinhVien" selected="@(ViewBag.VaiTro == "SinhVien")">Sinh viên</option>
             </select>
         </div>
         <div class="col-sm-6 col-md-2">

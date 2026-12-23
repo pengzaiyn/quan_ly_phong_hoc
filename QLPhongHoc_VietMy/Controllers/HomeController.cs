@@ -5,7 +5,6 @@ using QLPhongHoc_VietMy.Data;
 
 namespace QLPhongHoc_VietMy.Controllers;
 
-[Authorize]
 public class HomeController : Controller
 {
     private readonly ApplicationDbContext _db;
@@ -17,6 +16,9 @@ public class HomeController : Controller
 
     public async Task<IActionResult> Index()
     {
+        if (User.Identity?.IsAuthenticated != true)
+            return RedirectToAction("Index", "Timetable");
+
         try
         {
             ViewBag.TongPhong = await _db.PhongHocs.CountAsync();
