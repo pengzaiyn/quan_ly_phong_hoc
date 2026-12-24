@@ -38,6 +38,132 @@
     var currentCtrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
     var currentAct = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
     var isLoginScreen = currentCtrl == "Account" && currentAct == "Login";
+    var homeHref = Url.Action("Index", isAuth ? "Home" : "Timetable") ?? "/";
+    var pageTitle = ViewData["Title"]?.ToString() ?? "Trang hiện tại";
+    var crumbs = new List<(string Label, string? Url)>();
+
+    switch (currentCtrl)
+    {
+        case "Home":
+            if (currentAct == "Index")
+            {
+                crumbs.Add(("Tổng quan", null));
+            }
+            else
+            {
+                crumbs.Add(("Tổng quan", Url.Action("Index", "Home")));
+                crumbs.Add((pageTitle, null));
+            }
+            break;
+        case "Timetable":
+            if (currentAct == "AvailableRooms")
+            {
+                crumbs.Add((isAuth && role == "GiangVien" ? "Giảng dạy" : "Lịch học & Phòng", Url.Action("Index", "Timetable")));
+                crumbs.Add((isAuth && role == "GiangVien" ? "TKB Lịch dạy" : "TKB Lịch học", Url.Action("Index", "Timetable")));
+                crumbs.Add(("Tra cứu phòng trống", null));
+            }
+            else
+            {
+                crumbs.Add((isAuth && role == "GiangVien" ? "Giảng dạy" : (role == "Admin" ? "Tra cứu" : "Lịch học & Phòng"), Url.Action("Index", "Timetable")));
+                crumbs.Add((isAuth && role == "GiangVien" ? "TKB Lịch dạy" : "TKB Lịch học", null));
+            }
+            break;
+        case "Bookings":
+            if (currentAct == "Approve")
+            {
+                crumbs.Add(("Quản trị", Url.Action("Index", "Home")));
+                crumbs.Add(("Đăng ký phòng", Url.Action("Approve", "Bookings")));
+                crumbs.Add(("Duyệt đơn đăng ký", null));
+            }
+            else if (currentAct == "MyBookings")
+            {
+                crumbs.Add(("Giảng dạy", Url.Action("Index", "Timetable")));
+                crumbs.Add(("Đơn đăng ký của tôi", null));
+            }
+            else if (currentAct == "Track")
+            {
+                crumbs.Add(("Lịch học & Phòng", Url.Action("Index", "Timetable")));
+                crumbs.Add(("Đăng ký phòng", Url.Action("Create", "Bookings")));
+                crumbs.Add(("Tra cứu đơn đăng ký", null));
+            }
+            else
+            {
+                if (isAuth && role == "GiangVien")
+                {
+                    crumbs.Add(("Giảng dạy", Url.Action("Index", "Timetable")));
+                    crumbs.Add(("Đơn của tôi", Url.Action("MyBookings", "Bookings")));
+                    crumbs.Add(("Đăng ký phòng học", null));
+                }
+                else
+                {
+                    crumbs.Add(("Lịch học & Phòng", Url.Action("Index", "Timetable")));
+                    crumbs.Add(("Tra cứu đơn", Url.Action("Track", "Bookings")));
+                    crumbs.Add(("Đăng ký phòng học", null));
+                }
+            }
+            break;
+        case "Users":
+            crumbs.Add(("Quản trị", Url.Action("Index", "Home")));
+            if (currentAct == "Index")
+            {
+                crumbs.Add(("Quản lý User", null));
+            }
+            else
+            {
+                crumbs.Add(("Quản lý User", Url.Action("Index", "Users")));
+                crumbs.Add((currentAct == "Create" ? "Thêm tài khoản" : "Cập nhật tài khoản", null));
+            }
+            break;
+        case "Rooms":
+            crumbs.Add(("Quản trị", Url.Action("Index", "Home")));
+            if (currentAct == "Index")
+            {
+                crumbs.Add(("Quản lý Phòng học", null));
+            }
+            else
+            {
+                crumbs.Add(("Quản lý Phòng học", Url.Action("Index", "Rooms")));
+                crumbs.Add((currentAct == "Create" ? "Thêm phòng mới" : "Chỉnh sửa phòng", null));
+            }
+            break;
+        case "Equipments":
+            crumbs.Add(("Quản trị", Url.Action("Index", "Home")));
+            crumbs.Add(("Phòng học", Url.Action("Index", "Rooms")));
+            if (currentAct == "Index")
+            {
+                crumbs.Add(("Quản lý Thiết bị", null));
+            }
+            else
+            {
+                crumbs.Add(("Thiết bị", Url.Action("Index", "Equipments")));
+                crumbs.Add((currentAct == "Create" ? "Thêm thiết bị" : "Cập nhật thiết bị", null));
+            }
+            break;
+        case "Schedules":
+            crumbs.Add(("Quản trị", Url.Action("Index", "Home")));
+            if (currentAct == "Index")
+            {
+                crumbs.Add(("Cập nhật Lịch học", null));
+            }
+            else
+            {
+                crumbs.Add(("Cập nhật Lịch học", Url.Action("Index", "Schedules")));
+                crumbs.Add((currentAct == "Create" ? "Thêm lịch học" : "Chỉnh sửa lịch học", null));
+            }
+            break;
+        case "Statistics":
+            crumbs.Add(("Quản trị", Url.Action("Index", "Home")));
+            crumbs.Add(("Báo cáo", Url.Action("Index", "Statistics")));
+            crumbs.Add(("Thống kê sử dụng", null));
+            break;
+        case "Account":
+            crumbs.Add(("Tài khoản", isAuth ? Url.Action("Profile", "Account") : homeHref));
+            crumbs.Add((currentAct == "Profile" ? "Hồ sơ & Đổi mật khẩu" : (currentAct == "AccessDenied" ? "Từ chối truy cập" : pageTitle), null));
+            break;
+        default:
+            crumbs.Add((pageTitle, null));
+            break;
+    }
 
     Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> renderNav = @<nav class="sidebar-nav">
         @if (isAuth)
@@ -155,11 +281,50 @@
 
         <div class="app-main">
             <header class="app-topbar">
-                <div class="d-flex align-items-center gap-2 min-w-0">
+                <div class="d-flex align-items-center gap-2 min-w-0 flex-grow-1">
                     <button type="button" class="topbar-btn d-lg-none flex-shrink-0" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-label="Mở menu">
                         <i class="bi bi-list fs-5"></i>
                     </button>
-                    <h1 class="topbar-title">@ViewData["Title"]</h1>
+                    <div class="ux u415 min-w-0" data-u415>
+                        <nav class="u415-bc" aria-label="Đường dẫn điều hướng">
+                            <ol class="u415-ol">
+                                <li class="u415-li" data-step="0">
+                                    <span>
+                                        <span class="u415-in">
+                                            <a class="u415-a hm" href="@homeHref" aria-label="Trang chủ" title="Trang chủ">
+                                                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7 8 2.5 13.5 7v6.5H9.8V10H6.2v3.5H2.5z" /></svg>
+                                            </a>
+                                        </span>
+                                    </span>
+                                </li>
+                                <li class="u415-li @(crumbs.Count >= 3 ? "" : "is-shut")" data-more @(crumbs.Count >= 3 ? "" : "inert")>
+                                    <span>
+                                        <span class="u415-in">
+                                            <span class="u415-sep" aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M3.8 2 6.8 5l-3 3" /></svg></span>
+                                            <button class="u415-more" type="button" aria-label="Mở các mục ẩn" aria-expanded="false">…</button>
+                                        </span>
+                                    </span>
+                                </li>
+                                @for (var ci = 0; ci < crumbs.Count; ci++)
+                                {
+                                    var stepIdx = ci + 1;
+                                    var isLast = ci == crumbs.Count - 1;
+                                    var startShut = crumbs.Count >= 3 && ci < crumbs.Count - 2;
+                                    var cItem = crumbs[ci];
+                                    var itemHref = string.IsNullOrEmpty(cItem.Url) ? "#" : cItem.Url;
+                                    <li class="u415-li @(startShut ? "is-shut" : "")" data-step="@stepIdx" @(startShut ? "inert" : "")>
+                                        <span>
+                                            <span class="u415-in">
+                                                <span class="u415-sep" aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M3.8 2 6.8 5l-3 3" /></svg></span>
+                                                <a class="u415-a" href="@itemHref" @(isLast ? "hidden" : "")>@cItem.Label</a>
+                                                <span class="u415-cur" aria-current="page" @(!isLast ? "hidden" : "")>@cItem.Label</span>
+                                            </span>
+                                        </span>
+                                    </li>
+                                }
+                            </ol>
+                        </nav>
+                    </div>
                 </div>
                 <div class="d-flex align-items-center gap-2 flex-shrink-0">
                     <button type="button" class="topbar-btn" data-theme-toggle aria-label="Chuyển giao diện sáng tối" title="Chuyển Sáng / Tối">
