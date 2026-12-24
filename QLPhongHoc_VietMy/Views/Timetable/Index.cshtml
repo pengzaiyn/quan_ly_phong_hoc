@@ -5,7 +5,11 @@
     var cheDo = ViewBag.CheDo as string ?? "tuan";
     var tuanBatDau = ViewBag.TuanBatDau is DateTime d1 ? d1.Date : DateTime.Today;
     var tuanKetThuc = ViewBag.TuanKetThuc is DateTime d2 ? d2.Date : tuanBatDau.AddDays(6);
-    var selectedDate = ViewBag.SelectedDate is DateTime d3 ? d3.Date : DateTime.Today;
+    var today = DateTime.Today;
+    var selectedDate = ViewBag.SelectedDate is DateTime d3 ? d3.Date : (today.DayOfWeek == DayOfWeek.Sunday ? today.AddDays(1) : today);
+    var minDate = ViewBag.MinDate is DateTime dMin ? dMin.Date : today.AddDays(-5);
+    var maxDate = ViewBag.MaxDate is DateTime d4 ? d4.Date : today.AddDays(1);
+    var vuotGioiHan = ViewBag.VuotGioiHan is bool vg && vg;
     var activeDates = ViewBag.ActiveDates as HashSet<DateTime> ?? new HashSet<DateTime>();
     var dayHeading = selectedDate.DayOfWeek == DayOfWeek.Sunday
         ? $"CHỦ NHẬT, {selectedDate:dd/MM/yyyy}"
@@ -82,15 +86,12 @@
 <div class="filter-bar">
     <form method="get" class="row g-2 align-items-end">
         <input type="hidden" name="cheDo" value="@cheDo" />
+        <input type="hidden" name="ngay" value="@selectedDate.ToString("yyyy-MM-dd")" />
         @if (role == "GiangVien")
         {
             <input type="hidden" name="xemTatCa" value="@(xemTatCa ? "true" : "false")" />
         }
-        <div class="col-6 col-md-2">
-            <label class="form-label small mb-1">@(cheDo == "tuan" ? "Ngày trong tuần" : "Ngày")</label>
-            <input type="date" name="ngay" value="@ViewBag.Ngay" class="form-control form-control-sm" />
-        </div>
-        <div class="col-6 col-md-2">
+        <div class="col-6 col-md-3">
             <label class="form-label small mb-1">Cơ sở</label>
             <select name="coSo" class="form-select form-select-sm">
                 <option value="">Tất cả</option>
@@ -109,64 +110,60 @@
                 <option value="Tối" selected="@(ViewBag.Buoi == "Tối")">Tối</option>
             </select>
         </div>
-        <div class="col-6 col-md-3">
+        <div class="col-12 col-md-4">
             <label class="form-label small mb-1">Từ khóa</label>
             <input type="text" name="keyword" value="@ViewBag.Keyword" class="form-control form-control-sm" placeholder="Lớp, môn, giảng viên, phòng..." />
         </div>
-        <div class="col-md-3 d-flex gap-2 justify-content-md-end">
+        <div class="col-12 col-md-3 d-flex gap-2 justify-content-md-end">
             <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search me-1"></i> Lọc</button>
-            <a asp-action="Index" asp-route-cheDo="@cheDo" asp-route-xemTatCa="@xemTatCa" class="btn btn-outline-secondary btn-sm">Đặt lại</a>
+            <a asp-action="Index" asp-route-cheDo="@cheDo" asp-route-ngay="@selectedDate.ToString("yyyy-MM-dd")" asp-route-xemTatCa="@xemTatCa" class="btn btn-outline-secondary btn-sm">Đặt lại</a>
         </div>
     </form>
 </div>
 
+@if (vuotGioiHan)
+{
+    <div class="app-alert app-alert--info py-2 small mb-3">
+        <i class="bi bi-info-circle-fill flex-shrink-0"></i>
+        <span>Chỉ hiển thị lịch học từ <strong>@minDate.ToString("dd/MM/yyyy")</strong> đến <strong>@maxDate.ToString("dd/MM/yyyy")</strong> (Chủ nhật không có lịch học).</span>
+    </div>
+}
+
 <div class="day-picker">
     <div class="day-picker-title">@dayHeading</div>
     <div class="day-picker-strip">
-        <a asp-action="Index"
-           asp-route-cheDo="@cheDo"
-           asp-route-ngay="@selectedDate.AddDays(cheDo == "tuan" ? -7 : -1).ToString("yyyy-MM-dd")"
-           asp-route-coSo="@ViewBag.CoSo"
-           asp-route-buoi="@ViewBag.Buoi"
-           asp-route-keyword="@ViewBag.Keyword"
-           asp-route-xemTatCa="@xemTatCa"
-           class="day-nav-btn"
-           title="@(cheDo == "tuan" ? "Tuần trước" : "Ngày trước")">
-            <i class="bi bi-chevron-left"></i>
-        </a>
-        @for (var offset = -3; offset <= 3; offset++)
+        @for (var offset = -5; offset <= 1; offset++)
         {
-            var pillDate = selectedDate.AddDays(offset).Date;
-            var isSelected = pillDate == selectedDate;
-            var isToday = pillDate == DateTime.Today;
+            var pillDate = today.AddDays(offset).Date;
+            var isToday = pillDate == today;
             var isSunday = pillDate.DayOfWeek == DayOfWeek.Sunday;
-            var hasClass = activeDates.Contains(pillDate);
-            <a asp-action="Index"
-               asp-route-cheDo="@cheDo"
-               asp-route-ngay="@pillDate.ToString("yyyy-MM-dd")"
-               asp-route-coSo="@ViewBag.CoSo"
-               asp-route-buoi="@ViewBag.Buoi"
-               asp-route-keyword="@ViewBag.Keyword"
-               asp-route-xemTatCa="@xemTatCa"
-               class="day-pill @(isSelected ? "is-active" : "") @(isSunday && !isSelected ? "is-sunday" : "")">
-                <span>@(isToday ? "HÔM NAY" : pillDate.ToString("dd/MM"))</span>
-                @if (hasClass)
-                {
-                    <span class="day-pill-dot"></span>
-                }
-            </a>
+            var isSelected = !isSunday && pillDate == selectedDate;
+            var hasClass = !isSunday && activeDates.Contains(pillDate);
+            var pillLabel = isToday ? "HÔM NAY" : pillDate.ToString("dd/MM");
+            if (isSunday)
+            {
+                <span class="day-pill is-sunday is-disabled" aria-disabled="true" title="Chủ nhật không có lịch học">
+                    <span>@pillLabel</span>
+                </span>
+            }
+            else
+            {
+                <a asp-action="Index"
+                   asp-route-cheDo="@cheDo"
+                   asp-route-ngay="@pillDate.ToString("yyyy-MM-dd")"
+                   asp-route-coSo="@ViewBag.CoSo"
+                   asp-route-buoi="@ViewBag.Buoi"
+                   asp-route-keyword="@ViewBag.Keyword"
+                   asp-route-xemTatCa="@xemTatCa"
+                   class="day-pill @(isSelected ? "is-active" : "")">
+                    <span>@pillLabel</span>
+                    @if (hasClass)
+                    {
+                        <span class="day-pill-dot"></span>
+                    }
+                </a>
+            }
         }
-        <a asp-action="Index"
-           asp-route-cheDo="@cheDo"
-           asp-route-ngay="@selectedDate.AddDays(cheDo == "tuan" ? 7 : 1).ToString("yyyy-MM-dd")"
-           asp-route-coSo="@ViewBag.CoSo"
-           asp-route-buoi="@ViewBag.Buoi"
-           asp-route-keyword="@ViewBag.Keyword"
-           asp-route-xemTatCa="@xemTatCa"
-           class="day-nav-btn"
-           title="@(cheDo == "tuan" ? "Tuần sau" : "Ngày sau")">
-            <i class="bi bi-chevron-right"></i>
-        </a>
     </div>
     <div class="d-flex flex-wrap justify-content-center gap-2 mt-3 small">
         <span class="status-badge status-badge--info">Sáng</span>

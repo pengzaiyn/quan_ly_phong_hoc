@@ -38,15 +38,42 @@ public class TimetableController : Controller
         }
 
         var cheDoXem = cheDo == "ds" ? "ds" : "tuan";
-        var moc = (ngay ?? DateTime.Today).Date;
+        var today = DateTime.Today;
+        var minDate = today.AddDays(-5);
+        var maxDate = today.AddDays(1);
+        var defaultDate = today.DayOfWeek == DayOfWeek.Sunday ? maxDate : today;
+        var rawDate = (ngay ?? defaultDate).Date;
+        var vuotGioiHan = ngay.HasValue && (rawDate < minDate || rawDate > maxDate || rawDate.DayOfWeek == DayOfWeek.Sunday);
+        var moc = rawDate;
+        if (moc < minDate)
+        {
+            moc = minDate;
+        }
+        if (moc > maxDate)
+        {
+            moc = maxDate;
+        }
+        if (moc.DayOfWeek == DayOfWeek.Sunday)
+        {
+            moc = moc.AddDays(1) <= maxDate ? moc.AddDays(1) : moc.AddDays(-1);
+        }
         var tuanBatDau = moc.AddDays(-(((int)moc.DayOfWeek + 6) % 7));
         var tuanKetThuc = tuanBatDau.AddDays(6);
 
+        var sundayInWindow = Enumerable.Range(-5, 7)
+            .Select(i => today.AddDays(i))
+            .First(d => d.DayOfWeek == DayOfWeek.Sunday);
+
         if (cheDoXem == "tuan")
         {
-            lichQuery = lichQuery.Where(l => l.NgayHoc >= tuanBatDau && l.NgayHoc <= tuanKetThuc);
+            lichQuery = lichQuery.Where(l =>
+                l.NgayHoc >= tuanBatDau &&
+                l.NgayHoc <= tuanKetThuc &&
+                l.NgayHoc >= minDate &&
+                l.NgayHoc <= maxDate &&
+                l.NgayHoc != sundayInWindow);
         }
-        else if (ngay.HasValue)
+        else
         {
             lichQuery = lichQuery.Where(l => l.NgayHoc == moc);
         }
@@ -95,9 +122,7 @@ public class TimetableController : Controller
             Nguon = l.DangKyPhongId.HasValue ? "DangKy" : "LichPhong"
         }).ToList();
 
-        var stripStart = moc.AddDays(-3);
-        var stripEnd = moc.AddDays(3);
-        var stripQuery = _db.LichPhongs.Include(l => l.DangKyPhong).AsQueryable();
+        var stripQuery = _db.LichPhongs.Include(l => l.PhongHoc).Include(l => l.DangKyPhong).AsQueryable();
         if (role == "GiangVien" && !xemTatCa)
         {
             stripQuery = stripQuery.Where(l =>
@@ -108,16 +133,28 @@ public class TimetableController : Controller
             stripQuery = stripQuery.Where(l => l.PhongHoc != null && l.PhongHoc.CoSo == coSo);
         if (!string.IsNullOrWhiteSpace(buoi))
             stripQuery = stripQuery.Where(l => l.Buoi == buoi);
+        if (!string.IsNullOrWhiteSpace(keyword))
+        {
+            var kw = keyword.Trim();
+            stripQuery = stripQuery.Where(l =>
+                l.TenLop.Contains(kw) ||
+                l.MonHoc.Contains(kw) ||
+                l.TenGiangVien.Contains(kw) ||
+                (l.PhongHoc != null && l.PhongHoc.MaPhong.Contains(kw)));
+        }
 
         var activeDates = (await stripQuery
-            .Where(l => l.NgayHoc >= stripStart && l.NgayHoc <= stripEnd)
+            .Where(l => l.NgayHoc >= minDate && l.NgayHoc <= maxDate)
             .Select(l => l.NgayHoc)
             .Distinct()
             .ToListAsync()).Select(d => d.Date).ToHashSet();
 
         ViewBag.Role = role;
-        ViewBag.Ngay = ngay?.ToString("yyyy-MM-dd");
+        ViewBag.Ngay = moc.ToString("yyyy-MM-dd");
         ViewBag.SelectedDate = moc;
+        ViewBag.MinDate = minDate;
+        ViewBag.MaxDate = maxDate;
+        ViewBag.VuotGioiHan = vuotGioiHan;
         ViewBag.ActiveDates = activeDates;
         ViewBag.CoSo = coSo;
         ViewBag.Buoi = buoi;
