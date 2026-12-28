@@ -50,6 +50,13 @@ public class RoomsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(PhongHoc model)
     {
+        model.MaPhong = model.MaPhong?.Trim() ?? string.Empty;
+        model.TenPhong = model.TenPhong?.Trim() ?? string.Empty;
+        model.MoTa = model.MoTa?.Trim();
+
+        ModelState.Clear();
+        TryValidateModel(model);
+
         if (await _db.PhongHocs.AnyAsync(p => p.MaPhong == model.MaPhong))
             ModelState.AddModelError(nameof(PhongHoc.MaPhong), "Mã phòng đã tồn tại.");
 
@@ -75,6 +82,13 @@ public class RoomsController : Controller
     public async Task<IActionResult> Edit(int id, PhongHoc model)
     {
         if (id != model.Id) return BadRequest();
+
+        model.MaPhong = model.MaPhong?.Trim() ?? string.Empty;
+        model.TenPhong = model.TenPhong?.Trim() ?? string.Empty;
+        model.MoTa = model.MoTa?.Trim();
+
+        ModelState.Clear();
+        TryValidateModel(model);
 
         if (await _db.PhongHocs.AnyAsync(p => p.Id != id && p.MaPhong == model.MaPhong))
             ModelState.AddModelError(nameof(PhongHoc.MaPhong), "Mã phòng đã được phòng khác sử dụng.");
