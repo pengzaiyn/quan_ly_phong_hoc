@@ -48,18 +48,21 @@ public class SchedulesController : Controller
         if (roomScheduleConflict != null)
             return $"Trùng lịch phòng {room.MaPhong} với lớp {roomScheduleConflict.TenLop} ({roomScheduleConflict.GioBatDau:hh\\:mm}-{roomScheduleConflict.GioKetThuc:hh\\:mm}).";
 
-        var gvName = model.TenGiangVien.Trim();
-        var lecturerConflict = await _db.LichPhongs
-            .Include(l => l.PhongHoc)
-            .FirstOrDefaultAsync(l =>
-                l.NgayHoc == model.NgayHoc.Date &&
-                (!excludeId.HasValue || l.Id != excludeId.Value) &&
-                l.TenGiangVien == gvName &&
-                l.GioBatDau < model.GioKetThuc &&
-                model.GioBatDau < l.GioKetThuc);
+        var gvName = (model.TenGiangVien ?? string.Empty).Trim();
+        if (!string.IsNullOrEmpty(gvName))
+        {
+            var lecturerConflict = await _db.LichPhongs
+                .Include(l => l.PhongHoc)
+                .FirstOrDefaultAsync(l =>
+                    l.NgayHoc == model.NgayHoc.Date &&
+                    (!excludeId.HasValue || l.Id != excludeId.Value) &&
+                    l.TenGiangVien.Trim() == gvName &&
+                    l.GioBatDau < model.GioKetThuc &&
+                    model.GioBatDau < l.GioKetThuc);
 
-        if (lecturerConflict != null)
-            return $"Giảng viên {gvName} bị trùng lịch dạy tại phòng {lecturerConflict.PhongHoc?.MaPhong} ({lecturerConflict.GioBatDau:hh\\:mm}-{lecturerConflict.GioKetThuc:hh\\:mm}).";
+            if (lecturerConflict != null)
+                return $"Giảng viên {gvName} bị trùng lịch dạy tại phòng {lecturerConflict.PhongHoc?.MaPhong} ({lecturerConflict.GioBatDau:hh\\:mm}-{lecturerConflict.GioKetThuc:hh\\:mm}).";
+        }
 
         return null;
     }
@@ -177,14 +180,29 @@ public class SchedulesController : Controller
         if (item == null) return NotFound();
 
         item.PhongHocId = model.PhongHocId;
-        item.TenGiangVien = model.TenGiangVien.Trim();
+        item.TenGiangVien = (model.TenGiangVien ?? string.Empty).Trim();
         item.NgayHoc = model.NgayHoc.Date;
         item.Buoi = model.Buoi;
         item.GioBatDau = model.GioBatDau;
         item.GioKetThuc = model.GioKetThuc;
-        item.TenLop = model.TenLop.Trim();
-        item.MonHoc = model.MonHoc.Trim();
-        item.GhiChu = model.GhiChu;
+        item.TenLop = (model.TenLop ?? string.Empty).Trim();
+        item.MonHoc = (model.MonHoc ?? string.Empty).Trim();
+        item.GhiChu = model.GhiChu?.Trim();
+
+        if (item.DangKyPhongId.HasValue)
+        {
+            var booking = await _db.DangKyPhongs.FindAsync(item.DangKyPhongId.Value);
+            if (booking != null)
+            {
+                booking.PhongHocId = item.PhongHocId;
+                booking.NgaySuDung = item.NgayHoc;
+                booking.Buoi = item.Buoi;
+                booking.GioBatDau = item.GioBatDau;
+                booking.GioKetThuc = item.GioKetThuc;
+                booking.TenLop = item.TenLop;
+                booking.MonHoc = item.MonHoc;
+            }
+        }
 
         await _db.SaveChangesAsync();
         TempData["Success"] = "Đã cập nhật lịch phòng.";

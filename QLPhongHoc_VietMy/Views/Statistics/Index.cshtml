@@ -11,6 +11,12 @@
         <h2 class="page-header-title">Thống kê sử dụng phòng</h2>
         <p class="page-header-sub">Khoảng thời gian: <strong>@Model.TuNgay.ToString("dd/MM/yyyy")</strong> – <strong>@Model.DenNgay.ToString("dd/MM/yyyy")</strong></p>
     </div>
+    <a asp-action="ExportCsv"
+       asp-route-ky="@Model.Ky"
+       asp-route-moc="@Model.Moc.ToString("yyyy-MM-dd")"
+       class="btn btn-outline-navy btn-sm">
+        <i class="bi bi-download me-1"></i> Xuất CSV
+    </a>
 </div>
 
 <div class="filter-bar">
