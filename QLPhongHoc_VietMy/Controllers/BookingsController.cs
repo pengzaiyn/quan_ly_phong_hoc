@@ -104,12 +104,50 @@ public class BookingsController : Controller
         if (model.GioKetThuc <= model.GioBatDau)
             ModelState.AddModelError(nameof(DangKyPhong.GioKetThuc), "Giờ kết thúc phải lớn hơn giờ bắt đầu.");
 
+        model.NgaySuDung = model.NgaySuDung.Date;
+        model.TenLop = model.TenLop?.Trim() ?? string.Empty;
+        model.MonHoc = model.MonHoc?.Trim() ?? string.Empty;
+        model.LyDo = model.LyDo?.Trim() ?? string.Empty;
+        model.GhiChu = model.GhiChu?.Trim();
+
         var room = await _db.PhongHocs.FindAsync(model.PhongHocId);
         if (room == null || room.TrangThai != "HoatDong")
             ModelState.AddModelError(nameof(DangKyPhong.PhongHocId), "Phòng học hiện không hoạt động hoặc đang bảo trì.");
 
         if (ModelState.IsValid && await IsRoomBusyAsync(model.PhongHocId, model.NgaySuDung, model.GioBatDau, model.GioKetThuc))
             ModelState.AddModelError("", "Phòng học đã có lịch trong khung giờ này. Vui lòng chọn phòng hoặc giờ khác.");
+
+        if (ModelState.IsValid)
+        {
+            bool hasDuplicatePending;
+            if (isLecturer)
+            {
+                var currentUserId = model.NguoiDangKyId ?? 0;
+                hasDuplicatePending = await _db.DangKyPhongs.AnyAsync(d =>
+                    d.TrangThai == "ChoDuyet" &&
+                    d.PhongHocId == model.PhongHocId &&
+                    d.NgaySuDung == model.NgaySuDung &&
+                    d.NguoiDangKyId == currentUserId &&
+                    d.GioBatDau < model.GioKetThuc &&
+                    model.GioBatDau < d.GioKetThuc);
+            }
+            else
+            {
+                var maSo = model.MaNguoiDangKy ?? string.Empty;
+                var lienHe = model.LienHe ?? string.Empty;
+                hasDuplicatePending = await _db.DangKyPhongs.AnyAsync(d =>
+                    d.TrangThai == "ChoDuyet" &&
+                    d.PhongHocId == model.PhongHocId &&
+                    d.NgaySuDung == model.NgaySuDung &&
+                    d.NguoiDangKyId == null &&
+                    (d.MaNguoiDangKy == maSo || d.LienHe == lienHe) &&
+                    d.GioBatDau < model.GioKetThuc &&
+                    model.GioBatDau < d.GioKetThuc);
+            }
+
+            if (hasDuplicatePending)
+                ModelState.AddModelError("", "Bạn đã có đơn đang chờ duyệt cho phòng và khung giờ này.");
+        }
 
         if (!ModelState.IsValid)
         {
@@ -265,6 +303,12 @@ public class BookingsController : Controller
             return RedirectToAction(nameof(Approve));
         }
 
+        if (item.NgaySuDung.Date < DateTime.Today)
+        {
+            TempData["Error"] = "Không thể duyệt đơn có ngày sử dụng đã qua.";
+            return RedirectToAction(nameof(Approve));
+        }
+
         if (item.PhongHoc == null || item.PhongHoc.TrangThai != "HoatDong")
         {
             TempData["Error"] = "Không thể duyệt vì phòng học đang bảo trì hoặc ngừng hoạt động.";
@@ -324,6 +368,12 @@ public class BookingsController : Controller
         if (item.TrangThai != "ChoDuyet")
         {
             TempData["Error"] = "Đơn này đã được xử lý trước đó.";
+            return RedirectToAction(nameof(Approve));
+        }
+
+        if (item.NgaySuDung.Date < DateTime.Today)
+        {
+            TempData["Error"] = "Không thể duyệt đơn có ngày sử dụng đã qua.";
             return RedirectToAction(nameof(Approve));
         }
 
