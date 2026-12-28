@@ -1,3 +1,4 @@
+using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -16,7 +17,7 @@ public class StatisticsController : Controller
         _db = db;
     }
 
-    public async Task<IActionResult> Index(string ky = "thang", DateTime? moc = null)
+    private async Task<StatisticsViewModel> BuildStatisticsAsync(string ky, DateTime? moc)
     {
         var anchor = (moc ?? DateTime.Today).Date;
         DateTime tuNgay;
@@ -62,7 +63,7 @@ public class StatisticsController : Controller
             MaPhong = p.MaPhong,
             TenPhong = p.TenPhong,
             CoSo = p.CoSo,
-            SoLuotLichHoc = fixedCounts.GetValueOrDefault(p.Id, 0),
+            SoLuotLichPhong = fixedCounts.GetValueOrDefault(p.Id, 0),
             SoLuotDangKy = bookingCounts.GetValueOrDefault(p.Id, 0)
         })
         .OrderByDescending(x => x.TongLuot)
@@ -72,7 +73,7 @@ public class StatisticsController : Controller
         var thietBis = await _db.TrangThietBis.Include(t => t.PhongHoc).ToListAsync();
         var topRoom = roomStats.FirstOrDefault(x => x.TongLuot > 0);
 
-        var vm = new StatisticsViewModel
+        return new StatisticsViewModel
         {
             Ky = ky,
             Moc = anchor,
@@ -88,7 +89,78 @@ public class StatisticsController : Controller
             LuotTheoPhong = roomStats,
             DanhSachThietBiSuCo = thietBis.Where(t => t.TinhTrang != "Tot").OrderBy(t => t.PhongHoc!.MaPhong).ToList()
         };
+    }
 
+    private static string EscapeCsv(string? value)
+    {
+        if (string.IsNullOrEmpty(value))
+            return string.Empty;
+
+        if (value.Contains(',') || value.Contains('"') || value.Contains('\n') || value.Contains('\r'))
+            return $"\"{value.Replace("\"", "\"\"")}\"";
+
+        return value;
+    }
+
+    public async Task<IActionResult> Index(string ky = "thang", DateTime? moc = null)
+    {
+        var vm = await BuildStatisticsAsync(ky, moc);
         return View(vm);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> ExportCsv(string ky = "thang", DateTime? moc = null)
+    {
+        var vm = await BuildStatisticsAsync(ky, moc);
+        var tenKy = vm.Ky switch
+        {
+            "tuan" => "Theo tuần",
+            "nam" => "Theo năm",
+            _ => "Theo tháng"
+        };
+
+        var sb = new StringBuilder();
+        sb.AppendLine("BÁO CÁO THỐNG KÊ SỬ DỤNG PHÒNG HỌC VÀ TRANG THIẾT BỊ");
+        sb.AppendLine($"Kỳ thống kê,{EscapeCsv(tenKy)}");
+        sb.AppendLine($"Từ ngày,{vm.TuNgay:dd/MM/yyyy}");
+        sb.AppendLine($"Đến ngày,{vm.DenNgay:dd/MM/yyyy}");
+        sb.AppendLine($"Tổng số phòng học,{vm.TongSoPhong}");
+        sb.AppendLine($"Tổng lượt sử dụng,{vm.TongLuotSuDung}");
+        sb.AppendLine($"Phòng dùng nhiều nhất,{EscapeCsv(vm.PhongDungNhieuNhat)}");
+        sb.AppendLine($"Số mục thiết bị sự cố,{vm.SoThietBiSuCo}");
+        sb.AppendLine();
+
+        sb.AppendLine("1. THỐNG KÊ LƯỢT SỬ DỤNG THEO PHÒNG HỌC");
+        sb.AppendLine("Mã phòng,Tên phòng,Cơ sở,Lịch cố định,Từ đơn đăng ký,Tổng lượt");
+        foreach (var r in vm.LuotTheoPhong)
+        {
+            var coSoText = r.CoSo == "Dinhle" ? "Đinh lê" : r.CoSo;
+            sb.AppendLine($"{EscapeCsv(r.MaPhong)},{EscapeCsv(r.TenPhong)},{EscapeCsv(coSoText)},{r.SoLuotLichPhong},{r.SoLuotDangKy},{r.TongLuot}");
+        }
+        sb.AppendLine();
+
+        sb.AppendLine("2. DANH SÁCH TRANG THIẾT BỊ ĐANG HỎNG / CẦN SỬA CHỮA");
+        sb.AppendLine("Phòng,Tên thiết bị,Số lượng,Tình trạng,Ghi chú");
+        if (vm.DanhSachThietBiSuCo.Count == 0)
+        {
+            sb.AppendLine("Tất cả trang thiết bị đều đang hoạt động tốt,,,,");
+        }
+        else
+        {
+            foreach (var tb in vm.DanhSachThietBiSuCo)
+            {
+                var tinhTrangText = tb.TinhTrang == "DangSuaChua" ? "Đang sửa chữa" : "Hỏng";
+                sb.AppendLine($"{EscapeCsv(tb.PhongHoc?.MaPhong)},{EscapeCsv(tb.TenThietBi)},{tb.SoLuong},{EscapeCsv(tinhTrangText)},{EscapeCsv(tb.GhiChu ?? "--")}");
+            }
+        }
+
+        var preamble = Encoding.UTF8.GetPreamble();
+        var body = Encoding.UTF8.GetBytes(sb.ToString());
+        var bytes = new byte[preamble.Length + body.Length];
+        Buffer.BlockCopy(preamble, 0, bytes, 0, preamble.Length);
+        Buffer.BlockCopy(body, 0, bytes, preamble.Length, body.Length);
+
+        var fileName = $"thong-ke-phong-hoc-{vm.Ky}-{vm.TuNgay:yyyyMMdd}-{vm.DenNgay:yyyyMMdd}.csv";
+        return File(bytes, "text/csv; charset=utf-8", fileName);
     }
 }

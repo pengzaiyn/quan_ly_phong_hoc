@@ -57,7 +57,14 @@
     </form>
 </div>
 
-@if (!rooms.Any())
+@if (ViewBag.Error != null)
+{
+    <div class="app-alert app-alert--danger">
+        <i class="bi bi-exclamation-circle-fill flex-shrink-0"></i>
+        <span>@ViewBag.Error</span>
+    </div>
+}
+else if (!rooms.Any())
 {
     <div class="card-clean">
         <div class="empty-state">

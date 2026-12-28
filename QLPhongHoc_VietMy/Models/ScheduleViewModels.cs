@@ -17,7 +17,7 @@ public class TimetableItemViewModel
     public string MonHoc { get; set; } = string.Empty;
     public string TenGiangVien { get; set; } = string.Empty;
     public string? GhiChu { get; set; }
-    public string Nguon { get; set; } = "LichHoc";
+    public string Nguon { get; set; } = "LichPhong";
 }
 
 public class RoomUsageStatItem
@@ -25,9 +25,9 @@ public class RoomUsageStatItem
     public string MaPhong { get; set; } = string.Empty;
     public string TenPhong { get; set; } = string.Empty;
     public string CoSo { get; set; } = string.Empty;
-    public int SoLuotLichHoc { get; set; }
+    public int SoLuotLichPhong { get; set; }
     public int SoLuotDangKy { get; set; }
-    public int TongLuot => SoLuotLichHoc + SoLuotDangKy;
+    public int TongLuot => SoLuotLichPhong + SoLuotDangKy;
 }
 
 public class StatisticsViewModel

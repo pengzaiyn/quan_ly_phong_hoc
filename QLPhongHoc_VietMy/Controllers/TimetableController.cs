@@ -184,6 +184,20 @@ public class TimetableController : Controller
             _ => new TimeSpan(11, 30, 0)
         };
 
+        ViewBag.Ngay = targetDate.ToString("yyyy-MM-dd");
+        ViewBag.Buoi = selectedBuoi;
+        ViewBag.GioBatDau = start.ToString(@"hh\:mm");
+        ViewBag.GioKetThuc = end.ToString(@"hh\:mm");
+        ViewBag.CoSo = coSo;
+        ViewBag.LoaiPhong = loaiPhong;
+        ViewBag.SucChuaMin = sucChuaMin;
+
+        if (end <= start)
+        {
+            ViewBag.Error = "Giờ kết thúc phải lớn hơn giờ bắt đầu.";
+            return View(new List<PhongHoc>());
+        }
+
         var busyIds = (await _db.LichPhongs
             .Where(l => l.NgayHoc == targetDate && l.GioBatDau < end && start < l.GioKetThuc)
             .Select(l => l.PhongHocId)
@@ -203,14 +217,6 @@ public class TimetableController : Controller
             query = query.Where(p => p.SucChua >= sucChuaMin.Value);
 
         var available = await query.OrderBy(p => p.CoSo).ThenBy(p => p.MaPhong).ToListAsync();
-
-        ViewBag.Ngay = targetDate.ToString("yyyy-MM-dd");
-        ViewBag.Buoi = selectedBuoi;
-        ViewBag.GioBatDau = start.ToString(@"hh\:mm");
-        ViewBag.GioKetThuc = end.ToString(@"hh\:mm");
-        ViewBag.CoSo = coSo;
-        ViewBag.LoaiPhong = loaiPhong;
-        ViewBag.SucChuaMin = sucChuaMin;
 
         return View(available);
     }
