@@ -24,14 +24,14 @@ public class HomeController : Controller
             ViewBag.TongPhong = await _db.PhongHocs.CountAsync();
             ViewBag.PhongHoatDong = await _db.PhongHocs.CountAsync(p => p.TrangThai == "HoatDong");
             ViewBag.DonChoDuyet = await _db.DangKyPhongs.CountAsync(d => d.TrangThai == "ChoDuyet");
-            ViewBag.TongLichHomNay = await _db.LichPhongs.CountAsync();
+            ViewBag.TongLichDaXep = await _db.LichPhongs.CountAsync();
         }
         catch
         {
             ViewBag.TongPhong = 0;
             ViewBag.PhongHoatDong = 0;
             ViewBag.DonChoDuyet = 0;
-            ViewBag.TongLichHomNay = 0;
+            ViewBag.TongLichDaXep = 0;
         }
         return View();
     }

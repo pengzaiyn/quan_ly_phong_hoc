@@ -98,6 +98,10 @@ body {
     font-weight: 700 !important;
 }
 
+.min-w-0 {
+    min-width: 0 !important;
+}
+
 .text-muted {
     color: var(--app-muted) !important;
 }
@@ -587,8 +591,14 @@ body {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    overflow: hidden;
     box-shadow: var(--app-shadow);
     height: 100%;
+}
+
+.kpi-card > div:first-child {
+    min-width: 0;
+    flex: 1 1 auto;
 }
 
 .kpi-label {
