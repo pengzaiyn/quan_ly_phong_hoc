@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +15,12 @@ public class UsersController : Controller
     public UsersController(ApplicationDbContext db)
     {
         _db = db;
+    }
+
+    private int GetCurrentUserId()
+    {
+        var idStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        return int.TryParse(idStr, out var id) ? id : 0;
     }
 
     public async Task<IActionResult> Index(string? keyword, string? vaiTro, bool? trangThai)
@@ -50,6 +57,12 @@ public class UsersController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(NguoiDung model, string plainPassword)
     {
+        model.MaSo = model.MaSo?.Trim() ?? string.Empty;
+        model.HoTen = model.HoTen?.Trim() ?? string.Empty;
+        model.Email = model.Email?.Trim() ?? string.Empty;
+
+        ModelState.Clear();
+        TryValidateModel(model);
         ModelState.Remove(nameof(NguoiDung.MatKhauHash));
 
         if (string.IsNullOrWhiteSpace(plainPassword) || plainPassword.Length < 6)
@@ -86,10 +99,26 @@ public class UsersController : Controller
     public async Task<IActionResult> Edit(int id, NguoiDung model, string? newPassword)
     {
         if (id != model.Id) return BadRequest();
+
+        model.MaSo = model.MaSo?.Trim() ?? string.Empty;
+        model.HoTen = model.HoTen?.Trim() ?? string.Empty;
+        model.Email = model.Email?.Trim() ?? string.Empty;
+
+        ModelState.Clear();
+        TryValidateModel(model);
         ModelState.Remove(nameof(NguoiDung.MatKhauHash));
 
         var user = await _db.NguoiDungs.FindAsync(id);
         if (user == null) return NotFound();
+
+        var currentUserId = GetCurrentUserId();
+        if (id == currentUserId)
+        {
+            if (!model.TrangThai)
+                ModelState.AddModelError(nameof(NguoiDung.TrangThai), "Bạn không thể tự khóa tài khoản đang đăng nhập của chính mình.");
+            if (model.VaiTro != "Admin")
+                ModelState.AddModelError(nameof(NguoiDung.VaiTro), "Bạn không thể tự hạ quyền quản trị của chính mình.");
+        }
 
         if (model.VaiTro != "Admin" && model.VaiTro != "GiangVien")
             ModelState.AddModelError(nameof(NguoiDung.VaiTro), "Chỉ hỗ trợ vai trò Admin hoặc Giảng viên.");
@@ -127,6 +156,12 @@ public class UsersController : Controller
     {
         var user = await _db.NguoiDungs.FindAsync(id);
         if (user == null) return NotFound();
+
+        if (user.Id == GetCurrentUserId())
+        {
+            TempData["Error"] = "Bạn không thể tự khóa tài khoản đang đăng nhập của chính mình.";
+            return RedirectToAction(nameof(Index));
+        }
 
         user.TrangThai = !user.TrangThai;
         await _db.SaveChangesAsync();
