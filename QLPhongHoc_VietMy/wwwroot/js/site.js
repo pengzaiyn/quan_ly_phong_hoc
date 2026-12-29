@@ -1,6 +1,10 @@
 document.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-theme-toggle]');
     if (!btn) return;
+    if (window.matchMedia('(min-width: 992px)').matches) {
+        e.preventDefault();
+        return;
+    }
     var root = document.documentElement;
     var next = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-bs-theme', next);
@@ -399,4 +403,268 @@ document.addEventListener('click', function (e) {
             applyPreset(e.target.value);
         }
     });
+})();
+
+(function () {
+    var mq = window.matchMedia('(min-width: 992px)');
+    var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var pop = null;
+    var root = null;
+    var bd = null;
+    var pc = null;
+    var lamp = null;
+    var live = null;
+    var cap = null;
+    var activeBtn = null;
+    var hideTimer = null;
+
+    var PX = 150, PY = -40, AX = 176, AY = 126, RX = 176, RY = 206, PULL = 26;
+    function S() { return { v: 0, t: 0, s: 0 }; }
+    var by = S(), bx = S(), lm = S();
+    var on = false, drag = null, raf = 0, ticked = false, skip = false;
+
+    function isDark() {
+        return document.documentElement.getAttribute('data-bs-theme') === 'dark';
+    }
+
+    function syncFromTheme() {
+        on = !isDark();
+        if (root) root.classList.toggle('is-on', on);
+        if (bd) bd.setAttribute('aria-checked', String(on));
+        if (cap) cap.textContent = on ? 'Kéo dây để tắt đèn' : 'Kéo dây để bật đèn';
+    }
+
+    function paint() {
+        if (!pc || !lamp || !bd) return;
+        var th = lm.v * Math.PI / 180, c = Math.cos(th), s = Math.sin(th);
+        var ax = PX + (AX - PX) * c - (AY - PY) * s, ay = PY + (AX - PX) * s + (AY - PY) * c;
+        var ex = RX + bx.v, ey = RY + by.v;
+        var mx = (ax + ex) / 2 - bx.s * 0.012, my = (ay + ey) / 2;
+        pc.setAttribute('d', 'M' + ax.toFixed(2) + ' ' + ay.toFixed(2) + 'Q' + mx.toFixed(2) + ' ' + my.toFixed(2) + ' ' + ex.toFixed(2) + ' ' + ey.toFixed(2));
+        lamp.setAttribute('transform', 'rotate(' + lm.v.toFixed(3) + ' ' + PX + ' ' + PY + ')');
+        bd.style.setProperty('--u465-bx', bx.v.toFixed(2) + 'px');
+        bd.style.setProperty('--u465-by', by.v.toFixed(2) + 'px');
+        bd.style.setProperty('--u465-br', (-Math.atan2(ex - mx, ey - my) * 180 / Math.PI).toFixed(2) + 'deg');
+    }
+
+    function step(p, k, c, dt) {
+        var a = k * (p.t - p.v) - c * p.s;
+        p.s += a * dt;
+        p.v += p.s * dt;
+    }
+
+    function frame() {
+        raf = 0;
+        if (!root || !root.isConnected) return;
+        for (var i = 0; i < 4; i++) {
+            if (!drag) {
+                step(by, 210, 6.5, 1 / 240);
+                step(bx, 34, 1.6, 1 / 240);
+            }
+            step(lm, 26, 2.2, 1 / 240);
+        }
+        paint();
+        var calm = [by, bx, lm].every(function (p) { return Math.abs(p.v - p.t) < 0.02 && Math.abs(p.s) < 0.05; });
+        if (drag || !calm) raf = requestAnimationFrame(frame);
+        else {
+            by.v = bx.v = lm.v = 0;
+            paint();
+        }
+    }
+
+    function run() {
+        if (!raf) raf = requestAnimationFrame(frame);
+    }
+
+    function toggle() {
+        var next = isDark() ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-bs-theme', next);
+        localStorage.setItem('qlph-theme', next);
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+        syncFromTheme();
+        if (live) live.textContent = on ? 'Light on' : 'Light off';
+    }
+
+    function release(fromY, sway) {
+        if (rm) {
+            by.v = bx.v = lm.v = 0;
+            by.s = bx.s = lm.s = 0;
+            paint();
+            return;
+        }
+        by.v = fromY;
+        by.s = -fromY * 6;
+        bx.s += sway;
+        lm.s += sway * 0.05 + (fromY > 0 ? 3 : 0);
+        run();
+    }
+
+    function ensurePopover() {
+        if (pop) return pop;
+        pop = document.createElement('div');
+        pop.className = 'u465-pop';
+        pop.innerHTML =
+            '<div class="u465-stage">' +
+            '<div class="u465">' +
+            '<svg class="u465-sv" viewBox="0 0 340 300" aria-hidden="true">' +
+            '<defs>' +
+            '<linearGradient id="u465-cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD58A" stop-opacity=".62"/><stop offset=".55" stop-color="#FFC56E" stop-opacity=".2"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></linearGradient>' +
+            '<radialGradient id="u465-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFE3A0" stop-opacity=".75"/><stop offset=".4" stop-color="#FFC977" stop-opacity=".28"/><stop offset="1" stop-color="#FFB45C" stop-opacity="0"/></radialGradient>' +
+            '<radialGradient id="u465-pool" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFCF80" stop-opacity=".42"/><stop offset="1" stop-color="#FFCF80" stop-opacity="0"/></radialGradient>' +
+            '<linearGradient id="u465-sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6C861"/><stop offset=".6" stop-color="#E4A436"/><stop offset="1" stop-color="#C98722"/></linearGradient>' +
+            '<linearGradient id="u465-br" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9C7432"/><stop offset=".4" stop-color="#E8C77F"/><stop offset="1" stop-color="#8E672A"/></linearGradient>' +
+            '</defs>' +
+            '<g transform="translate(20 0)">' +
+            '<g class="u465-lamp">' +
+            '<g class="u465-ln">' +
+            '<path d="M98 130h104l92 176H6z" fill="url(#u465-cone)"/>' +
+            '<ellipse cx="150" cy="282" rx="128" ry="18" fill="url(#u465-pool)"/>' +
+            '<circle cx="150" cy="132" r="92" fill="url(#u465-glow)"/>' +
+            '</g>' +
+            '<path class="u465-cd" d="M150 -40V58"/>' +
+            '<rect x="141" y="54" width="18" height="16" rx="3" fill="url(#u465-br)"/>' +
+            '<path d="M86 128c0-34 26-60 64-60s64 26 64 60z" fill="url(#u465-sh)"/>' +
+            '<path d="M141 70.5c3 1.6 15 1.6 18 0" fill="none" stroke="#9C6E22" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>' +
+            '<path d="M100 112c4-20 20-34 40-38" fill="none" stroke="#FFF2C8" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/>' +
+            '<ellipse class="u465-in" cx="150" cy="128" rx="64" ry="7" fill="#7E5A22"/>' +
+            '<circle class="u465-bu" cx="150" cy="132" r="12" fill="#EEE8DA"/>' +
+            '<path d="M145 130c2-3 8-3 10 0" fill="none" stroke="#C9A35F" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>' +
+            '</g>' +
+            '<path class="u465-pc" d="M176 126V206"/>' +
+            '</g>' +
+            '</svg>' +
+            '<button type="button" class="u465-bd" role="switch" aria-checked="false" aria-label="Đèn Sáng Tối">' +
+            '<svg viewBox="0 0 18 28" aria-hidden="true"><path d="M9 1.5c1.2 0 2 .9 2 2.2v1.6c3.6 1.6 5.6 5.6 5.6 10.4 0 6-3.4 10.3-7.6 10.3S1.4 21.7 1.4 15.7c0-4.8 2-8.8 5.6-10.4V3.7c0-1.3.8-2.2 2-2.2z" fill="#B97A42"/><path d="M5.2 11.5c-1 1.6-1.4 3.4-1.3 5.4" fill="none" stroke="#E8B884" stroke-width="1.6" stroke-linecap="round"/><path d="M12.6 9.6c1.4 1.4 2.2 3.4 2.4 5.6M3.4 19.4c1.6.8 3.4 1.2 5.6 1.2" fill="none" stroke="#8E5A2C" stroke-width=".9" stroke-linecap="round" opacity=".6"/></svg>' +
+            '</button>' +
+            '<p class="u465-live" role="status"></p>' +
+            '</div>' +
+            '</div>' +
+            '<div class="u465-cap"></div>';
+
+        document.body.appendChild(pop);
+
+        root = pop.querySelector('.u465');
+        bd = root.querySelector('.u465-bd');
+        pc = root.querySelector('.u465-pc');
+        lamp = root.querySelector('.u465-lamp');
+        live = root.querySelector('.u465-live');
+        cap = pop.querySelector('.u465-cap');
+
+        var uid = 'u465' + Math.random().toString(36).slice(2, 7);
+        root.querySelectorAll('svg [id]').forEach(function (n) {
+            var o = n.id;
+            n.id = uid + o;
+            root.querySelectorAll('[fill="url(#' + o + ')"]').forEach(function (m) {
+                m.setAttribute('fill', 'url(#' + uid + o + ')');
+            });
+        });
+
+        pop.addEventListener('mouseenter', function () {
+            clearTimeout(hideTimer);
+        });
+        pop.addEventListener('mouseleave', function () {
+            if (!drag) scheduleHide();
+        });
+
+        bd.addEventListener('pointerdown', function (e) {
+            if (e.button !== 0) return;
+            e.preventDefault();
+            e.stopPropagation();
+            clearTimeout(hideTimer);
+            var r = root.getBoundingClientRect();
+            drag = { x: e.clientX, y: e.clientY, k: root.offsetWidth / (r.width || 1), bx: bx.v, moved: false };
+            ticked = false;
+            by.s = bx.s = 0;
+            try { bd.setPointerCapture(e.pointerId); } catch (er) { }
+            run();
+        });
+
+        bd.addEventListener('pointermove', function (e) {
+            if (!drag) return;
+            var dx = (e.clientX - drag.x) * drag.k, dy = (e.clientY - drag.y) * drag.k;
+            if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+            by.v = dy > 0 ? 64 * (1 - Math.exp(-dy / 64)) : dy * 0.12;
+            bx.v = Math.max(-26, Math.min(26, drag.bx + dx * 0.45));
+            if (!ticked && by.v > PULL) {
+                ticked = true;
+                bd.classList.remove('is-tick');
+                void bd.offsetWidth;
+                bd.classList.add('is-tick');
+            }
+            paint();
+        });
+
+        function up() {
+            if (!drag) return;
+            var d = drag;
+            drag = null;
+            if (!d.moved) return;
+            skip = true;
+            setTimeout(function () { skip = false; }, 0);
+            if (by.v > PULL) toggle();
+            release(by.v, bx.v * -2 + (by.v > PULL ? 40 : 0));
+        }
+
+        bd.addEventListener('pointerup', up);
+        bd.addEventListener('pointercancel', up);
+        bd.addEventListener('click', function () {
+            if (skip) {
+                skip = false;
+                return;
+            }
+            toggle();
+            release(40, 46);
+        });
+
+        syncFromTheme();
+        paint();
+        return pop;
+    }
+
+    function positionPopover(btn) {
+        var el = ensurePopover();
+        var rect = btn.getBoundingClientRect();
+        var popWidth = 210;
+        var left = rect.left + rect.width / 2 - popWidth / 2;
+        left = Math.max(8, Math.min(window.innerWidth - popWidth - 8, left));
+        el.style.top = (rect.bottom + 8) + 'px';
+        el.style.left = left + 'px';
+    }
+
+    function showFor(btn) {
+        if (!mq.matches) return;
+        clearTimeout(hideTimer);
+        activeBtn = btn;
+        ensurePopover();
+        syncFromTheme();
+        positionPopover(btn);
+        pop.classList.add('is-open');
+    }
+
+    function scheduleHide() {
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(function () {
+            if (pop && !drag) pop.classList.remove('is-open');
+            activeBtn = null;
+        }, 180);
+    }
+
+    document.addEventListener('mouseover', function (e) {
+        var btn = e.target.closest('[data-theme-toggle]');
+        if (btn) showFor(btn);
+    });
+
+    document.addEventListener('mouseout', function (e) {
+        var btn = e.target.closest('[data-theme-toggle]');
+        if (btn && !btn.contains(e.relatedTarget)) scheduleHide();
+    });
+
+    document.addEventListener('themechange', syncFromTheme);
+    window.addEventListener('resize', function () {
+        if (!mq.matches && pop) pop.classList.remove('is-open');
+        else if (activeBtn && pop && pop.classList.contains('is-open')) positionPopover(activeBtn);
+    });
+    window.addEventListener('scroll', function () {
+        if (activeBtn && pop && pop.classList.contains('is-open')) positionPopover(activeBtn);
+    }, { passive: true });
 })();
