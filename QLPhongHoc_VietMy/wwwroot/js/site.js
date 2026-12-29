@@ -185,3 +185,217 @@ document.addEventListener('click', function (e) {
     pager.hidden = false;
     render(false);
 })();
+
+(function () {
+    var sessionRanges = {
+        'Sáng': { start: '07:30', end: '11:30' },
+        'Chiều': { start: '13:00', end: '17:00' },
+        'Tối': { start: '18:30', end: '21:30' }
+    };
+
+    function inferSession(timeVal) {
+        if (!timeVal || timeVal.indexOf(':') === -1) return null;
+        var parts = timeVal.split(':');
+        var hours = parseInt(parts[0], 10) + (parseInt(parts[1], 10) || 0) / 60;
+        if (isNaN(hours)) return null;
+        if (hours < 12) return 'Sáng';
+        if (hours < 17.5) return 'Chiều';
+        return 'Tối';
+    }
+
+    document.addEventListener('change', function (e) {
+        var target = e.target;
+        if (!target || !target.form) return;
+        var form = target.form;
+
+        if (target.matches('select[name="buoi"], select[name="Buoi"]')) {
+            var range = sessionRanges[target.value];
+            if (!range) return;
+            var startInput = form.querySelector('input[name="gioBatDau"], input[name="GioBatDau"]');
+            var endInput = form.querySelector('input[name="gioKetThuc"], input[name="GioKetThuc"]');
+            if (startInput) startInput.value = range.start;
+            if (endInput) endInput.value = range.end;
+            return;
+        }
+
+        if (target.matches('input[name="gioBatDau"], input[name="GioBatDau"]')) {
+            var buoiSelect = form.querySelector('select[name="buoi"], select[name="Buoi"]');
+            var matched = inferSession(target.value);
+            if (buoiSelect && matched && buoiSelect.value !== matched) {
+                var hasOption = Array.prototype.some.call(buoiSelect.options, function (o) { return o.value === matched; });
+                if (hasOption) buoiSelect.value = matched;
+            }
+        }
+    });
+})();
+
+(function () {
+    var contacts = {
+        'dien-lanh': {
+            name: 'Trần Văn Hùng',
+            phone: '0988123456',
+            specialty: 'Chuyên sửa điều hòa, điện chiếu sáng, quạt và cơ sở vật chất phòng học.'
+        },
+        'cntt-am-thanh': {
+            name: 'Nguyễn Minh Quân',
+            phone: '0912345678',
+            specialty: 'Chuyên sửa máy chiếu, máy tính phòng Lab, hệ thống loa trợ giảng và micro.'
+        },
+        'tong-hop': {
+            name: 'Tổ Trực Kỹ thuật CSVC',
+            phone: '0903456789',
+            specialty: 'Tiếp nhận bảo trì tổng hợp cho các cơ sở Phúc diễn, Đinh lê và Cầu Giấy.'
+        }
+    };
+
+    var currentData = null;
+
+    function detectTechKey(equipName) {
+        var lower = (equipName || '').toLowerCase();
+        if (/điều hòa|dieu hoa|quạt|đèn|điện|nước|bàn|ghế|cửa/.test(lower)) {
+            return 'dien-lanh';
+        }
+        if (/máy chiếu|máy tính|pc|loa|micro|âm thanh|mạng|wifi|màn hình|bút/.test(lower)) {
+            return 'cntt-am-thanh';
+        }
+        return 'tong-hop';
+    }
+
+    function applyPreset(key) {
+        var nameEl = document.getElementById('repairTechName');
+        var phoneEl = document.getElementById('repairPhoneInput');
+        var specEl = document.getElementById('repairTechSpecialty');
+        var errEl = document.getElementById('repairPhoneError');
+        if (errEl) errEl.classList.add('d-none');
+
+        var preset = contacts[key];
+        if (preset) {
+            if (nameEl) nameEl.value = preset.name;
+            if (phoneEl) phoneEl.value = preset.phone;
+            if (specEl) specEl.textContent = preset.specialty;
+        } else {
+            if (nameEl) nameEl.value = '';
+            if (phoneEl) {
+                phoneEl.value = '';
+                phoneEl.focus();
+            }
+            if (specEl) specEl.textContent = 'Nhập trực tiếp tên và số điện thoại hoặc Zalo của thợ bên ngoài.';
+        }
+    }
+
+    document.addEventListener('click', function (e) {
+        var trigger = e.target.closest('[data-repair-trigger]');
+        if (trigger) {
+            var modalEl = document.getElementById('repairContactModal');
+            if (!modalEl) return;
+
+            currentData = {
+                id: trigger.getAttribute('data-equip-id') || '',
+                name: trigger.getAttribute('data-equip-name') || '',
+                qty: trigger.getAttribute('data-equip-qty') || '1',
+                status: trigger.getAttribute('data-equip-status') || 'Hong',
+                note: trigger.getAttribute('data-equip-note') || '',
+                room: trigger.getAttribute('data-room-code') || '',
+                campus: trigger.getAttribute('data-room-campus') || ''
+            };
+
+            var titleEl = document.getElementById('repairEquipTitle');
+            var metaEl = document.getElementById('repairRoomMeta');
+            var badgeEl = document.getElementById('repairStatusBadge');
+            var selectEl = document.getElementById('repairTechSelect');
+            var noteEl = document.getElementById('repairNoteInput');
+            var syncEl = document.getElementById('repairSyncDb');
+
+            if (titleEl) titleEl.textContent = currentData.name + ' (Số lượng: ' + currentData.qty + ')';
+            if (metaEl) {
+                metaEl.textContent = 'Phòng ' + currentData.room + (currentData.campus ? ' · Cơ sở ' + currentData.campus : '');
+            }
+            if (badgeEl) {
+                if (currentData.status === 'DangSuaChua') {
+                    badgeEl.className = 'status-badge status-badge--warning';
+                    badgeEl.textContent = 'Đang sửa chữa';
+                } else {
+                    badgeEl.className = 'status-badge status-badge--danger';
+                    badgeEl.textContent = 'Hỏng';
+                }
+            }
+
+            var techKey = detectTechKey(currentData.name);
+            if (selectEl) selectEl.value = techKey;
+            applyPreset(techKey);
+
+            if (noteEl) noteEl.value = currentData.note;
+            if (syncEl) syncEl.checked = currentData.status === 'Hong';
+
+            bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            return;
+        }
+
+        var actionBtn = e.target.closest('[data-repair-action]');
+        if (!actionBtn || !currentData) return;
+
+        var phoneEl = document.getElementById('repairPhoneInput');
+        var errEl = document.getElementById('repairPhoneError');
+        var noteEl = document.getElementById('repairNoteInput');
+        var syncEl = document.getElementById('repairSyncDb');
+        var rawPhone = phoneEl ? phoneEl.value.trim() : '';
+        var cleanPhone = rawPhone.replace(/[^\d+]/g, '');
+        var digitCount = cleanPhone.replace(/\D/g, '').length;
+
+        if (digitCount < 8) {
+            if (errEl) errEl.classList.remove('d-none');
+            if (phoneEl) phoneEl.focus();
+            return;
+        }
+        if (errEl) errEl.classList.add('d-none');
+
+        var action = actionBtn.getAttribute('data-repair-action');
+        var detail = noteEl ? noteEl.value.trim() : '';
+
+        if (action === 'zalo') {
+            var zaloPhone = cleanPhone.replace(/^\+84/, '0').replace(/\D/g, '');
+            window.open('https://zalo.me/' + zaloPhone, '_blank', 'noopener');
+        } else if (action === 'sms') {
+            var smsBody = '[CĐ Việt Mỹ] Báo sửa thiết bị: ' + currentData.name +
+                ' (SL: ' + currentData.qty + ') tại phòng ' + currentData.room +
+                (currentData.campus ? ' - ' + currentData.campus : '') +
+                '. Tình trạng: ' + (detail || 'Cần kiểm tra sửa chữa.');
+            var sep = /iPad|iPhone|iPod/i.test(navigator.userAgent) ? '&' : '?';
+            var smsLink = document.createElement('a');
+            smsLink.href = 'sms:' + cleanPhone + sep + 'body=' + encodeURIComponent(smsBody);
+            document.body.appendChild(smsLink);
+            smsLink.click();
+            smsLink.remove();
+        } else if (action === 'call') {
+            var telLink = document.createElement('a');
+            telLink.href = 'tel:' + cleanPhone;
+            document.body.appendChild(telLink);
+            telLink.click();
+            telLink.remove();
+        }
+
+        if (syncEl && syncEl.checked) {
+            var formId = document.getElementById('repairFormId');
+            var formNote = document.getElementById('repairFormNote');
+            var form = document.getElementById('repairDispatchForm');
+            if (formId) formId.value = currentData.id;
+            if (formNote) formNote.value = detail;
+            if (form) {
+                form.submit();
+                return;
+            }
+        }
+
+        var modalEl2 = document.getElementById('repairContactModal');
+        if (modalEl2) {
+            var inst = bootstrap.Modal.getInstance(modalEl2);
+            if (inst) inst.hide();
+        }
+    });
+
+    document.addEventListener('change', function (e) {
+        if (e.target && e.target.id === 'repairTechSelect') {
+            applyPreset(e.target.value);
+        }
+    });
+})();

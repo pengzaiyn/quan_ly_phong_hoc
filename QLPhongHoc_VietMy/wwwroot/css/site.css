@@ -179,6 +179,34 @@ body {
     color: #FFFFFF;
 }
 
+.btn-zalo {
+    background-color: #0068FF;
+    border-color: #0068FF;
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.btn-zalo:hover,
+.btn-zalo:focus {
+    background-color: #0054D1;
+    border-color: #0054D1;
+    color: #FFFFFF;
+}
+
+.repair-equip-box {
+    background-color: var(--app-surface-alt);
+    border: 1px solid var(--app-border);
+    border-radius: 10px;
+    padding: 12px 14px;
+}
+
+.repair-tech-card {
+    background-color: var(--app-surface-alt);
+    border: 1px dashed var(--app-border);
+    border-radius: 10px;
+    padding: 12px 14px;
+}
+
 [data-bs-theme="dark"] .btn-outline-warning {
     color: #FCD34D;
     border-color: #F59E0B;
@@ -599,6 +627,20 @@ body {
 .kpi-card > div:first-child {
     min-width: 0;
     flex: 1 1 auto;
+}
+
+.kpi-card--link {
+    text-decoration: none;
+    color: var(--app-text);
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.kpi-card--link:hover,
+.kpi-card--link:focus-visible {
+    border-color: var(--brand-red);
+    color: var(--app-text);
+    transform: translateY(-2px);
 }
 
 .kpi-label {

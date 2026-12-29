@@ -130,7 +130,25 @@ INSERT INTO dbo.PhongHoc (MaPhong, TenPhong, CoSo, LoaiPhong, SucChua, TrangThai
 (N'P.511-CG',      N'Phòng 511 Cầu Giấy',    N'Cầu Giấy',  N'Lý thuyết',  45,  N'BaoTri',   N'Đang bảo trì điều hòa'),
 (N'P.Hội trường',  N'Hội trường lớn',        N'Dinhle',    N'Hội trường', 120, N'HoatDong', N'Tổ chức hội thảo, bảo vệ đồ án'),
 (N'P.Công viên CG',N'Sân thể chất Cầu Giấy', N'Cầu Giấy',  N'Ngoài trời', 60,  N'HoatDong', N'Giáo dục thể chất'),
-(N'Online',        N'Phòng học trực tuyến',  N'Online',    N'Online',     100, N'HoatDong', N'Học qua Zoom / Google Meet');
+(N'Online',        N'Phòng học trực tuyến',  N'Online',    N'Online',     100, N'HoatDong', N'Học qua Zoom / Google Meet'),
+(N'P.201-DL',      N'Phòng 201 Đinh lê',     N'Dinhle',    N'Lý thuyết',  40,  N'HoatDong', N'Cơ sở Đinh lê - Tầng 2'),
+(N'P.202-DL',      N'Phòng 202 Đinh lê',     N'Dinhle',    N'Lý thuyết',  40,  N'HoatDong', N'Cơ sở Đinh lê - Tầng 2'),
+(N'P.203-DL',      N'Phòng 203 Đinh lê',     N'Dinhle',    N'Lý thuyết',  40,  N'HoatDong', N'Cơ sở Đinh lê - Tầng 2'),
+(N'P.204-DL',      N'Phòng 204 Đinh lê',     N'Dinhle',    N'Lý thuyết',  40,  N'HoatDong', N'Cơ sở Đinh lê - Tầng 2'),
+(N'P.205-DL',      N'Phòng 205 Đinh lê',     N'Dinhle',    N'Lý thuyết',  40,  N'HoatDong', N'Cơ sở Đinh lê - Tầng 2'),
+(N'P.206-DL',      N'Phòng 206 Đinh lê',     N'Dinhle',    N'Lý thuyết',  40,  N'HoatDong', N'Cơ sở Đinh lê - Tầng 2'),
+(N'P.208-DL',      N'Phòng 208 Đinh lê',     N'Dinhle',    N'Lý thuyết',  40,  N'HoatDong', N'Cơ sở Đinh lê - Tầng 2'),
+(N'P.210-DL',      N'Phòng 210 Đinh lê',     N'Dinhle',    N'Lý thuyết',  40,  N'HoatDong', N'Cơ sở Đinh lê - Tầng 2'),
+(N'P.211-DL',      N'Phòng 211 Đinh lê',     N'Dinhle',    N'Lý thuyết',  40,  N'HoatDong', N'Cơ sở Đinh lê - Tầng 2'),
+(N'P.212-DL',      N'Phòng 212 Đinh lê',     N'Dinhle',    N'Lý thuyết',  40,  N'HoatDong', N'Cơ sở Đinh lê - Tầng 2'),
+(N'P.213-DL',      N'Phòng 213 Đinh lê',     N'Dinhle',    N'Lý thuyết',  40,  N'HoatDong', N'Cơ sở Đinh lê - Tầng 2'),
+(N'P.214-DL',      N'Phòng 214 Đinh lê',     N'Dinhle',    N'Lý thuyết',  40,  N'HoatDong', N'Cơ sở Đinh lê - Tầng 2'),
+(N'P.215-DL',      N'Phòng 215 Đinh lê',     N'Dinhle',    N'Lý thuyết',  40,  N'HoatDong', N'Cơ sở Đinh lê - Tầng 2'),
+(N'P.216-DL',      N'Phòng 216 Đinh lê',     N'Dinhle',    N'Lý thuyết',  40,  N'HoatDong', N'Cơ sở Đinh lê - Tầng 2'),
+(N'P.217-DL',      N'Phòng 217 Đinh lê',     N'Dinhle',    N'Lý thuyết',  40,  N'HoatDong', N'Cơ sở Đinh lê - Tầng 2'),
+(N'P.218-DL',      N'Phòng 218 Đinh lê',     N'Dinhle',    N'Lý thuyết',  40,  N'HoatDong', N'Cơ sở Đinh lê - Tầng 2'),
+(N'P.P.máy tính 2',N'Phòng Máy tính 2',      N'Dinhle',    N'Thực hành',  35,  N'HoatDong', N'Phòng thực hành CNTT'),
+(N'P.Sân DL',      N'Sân thể chất Đinh lê',  N'Dinhle',    N'Ngoài trời', 60,  N'HoatDong', N'Giáo dục thể chất');
 GO
 
 INSERT INTO dbo.TrangThietBi (PhongHocId, TenThietBi, SoLuong, TinhTrang, GhiChu) VALUES

@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using QLPhongHoc_VietMy.Data;
@@ -15,6 +17,50 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.LoginPath = "/Account/Login";
         options.AccessDeniedPath = "/Account/AccessDenied";
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.Events = new CookieAuthenticationEvents
+        {
+            OnValidatePrincipal = async context =>
+            {
+                var userIdStr = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (!int.TryParse(userIdStr, out var userId))
+                {
+                    context.RejectPrincipal();
+                    await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                    return;
+                }
+
+                var db = context.HttpContext.RequestServices.GetRequiredService<ApplicationDbContext>();
+                var user = await db.NguoiDungs
+                    .AsNoTracking()
+                    .Where(u => u.Id == userId)
+                    .Select(u => new { u.TrangThai, u.VaiTro, u.HoTen, u.Email, u.MaSo })
+                    .FirstOrDefaultAsync();
+
+                if (user == null || !user.TrangThai || (user.VaiTro != "Admin" && user.VaiTro != "GiangVien"))
+                {
+                    context.RejectPrincipal();
+                    await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                    return;
+                }
+
+                var currentRole = context.Principal?.FindFirstValue(ClaimTypes.Role);
+                var currentName = context.Principal?.FindFirstValue(ClaimTypes.Name);
+                if (currentRole != user.VaiTro || currentName != user.HoTen)
+                {
+                    var claims = new List<Claim>
+                    {
+                        new(ClaimTypes.NameIdentifier, userId.ToString()),
+                        new(ClaimTypes.Name, user.HoTen),
+                        new(ClaimTypes.Email, user.Email),
+                        new(ClaimTypes.Role, user.VaiTro),
+                        new("MaSo", user.MaSo)
+                    };
+                    context.ReplacePrincipal(new ClaimsPrincipal(
+                        new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme)));
+                    context.ShouldRenew = true;
+                }
+            }
+        };
     });
 
 var app = builder.Build();

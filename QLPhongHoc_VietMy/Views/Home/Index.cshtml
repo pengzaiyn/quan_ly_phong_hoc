@@ -41,13 +41,26 @@
         </div>
     </div>
     <div class="col-6 col-xl-3">
-        <div class="kpi-card">
-            <div>
-                <div class="kpi-label">Đơn đăng ký chờ duyệt</div>
-                <div class="kpi-value">@ViewBag.DonChoDuyet</div>
+        @if (role == "Admin")
+        {
+            <a asp-controller="Bookings" asp-action="Approve" class="kpi-card kpi-card--link">
+                <div>
+                    <div class="kpi-label">Đơn đăng ký chờ duyệt</div>
+                    <div class="kpi-value">@ViewBag.DonChoDuyet</div>
+                </div>
+                <div class="kpi-icon kpi-icon--warning"><i class="bi bi-hourglass-split"></i></div>
+            </a>
+        }
+        else
+        {
+            <div class="kpi-card">
+                <div>
+                    <div class="kpi-label">Đơn đăng ký chờ duyệt</div>
+                    <div class="kpi-value">@ViewBag.DonChoDuyet</div>
+                </div>
+                <div class="kpi-icon kpi-icon--warning"><i class="bi bi-hourglass-split"></i></div>
             </div>
-            <div class="kpi-icon kpi-icon--warning"><i class="bi bi-hourglass-split"></i></div>
-        </div>
+        }
     </div>
 </div>
 
