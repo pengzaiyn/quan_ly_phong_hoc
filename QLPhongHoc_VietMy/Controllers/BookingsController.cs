@@ -93,6 +93,7 @@ public class BookingsController : Controller
 
         var isLecturer = User.Identity?.IsAuthenticated == true && User.IsInRole("GiangVien");
         ModelState.Remove(nameof(DangKyPhong.TrangThai));
+        ModelState.Remove(nameof(DangKyPhong.TenLop));
 
         if (isLecturer)
         {
@@ -127,7 +128,11 @@ public class BookingsController : Controller
 
         model.NgaySuDung = model.NgaySuDung.Date;
         model.Buoi = ResolveBuoi(model.GioBatDau);
-        model.TenLop = model.TenLop?.Trim() ?? string.Empty;
+        model.TenLop = string.IsNullOrWhiteSpace(model.TenLop)
+            ? (isLecturer
+                ? (User.FindFirstValue("MaSo") ?? "Giảng viên")
+                : (string.IsNullOrWhiteSpace(model.MaNguoiDangKy) ? "Sinh viên" : model.MaNguoiDangKy))
+            : model.TenLop.Trim();
         model.MonHoc = model.MonHoc?.Trim() ?? string.Empty;
         model.LyDo = model.LyDo?.Trim() ?? string.Empty;
         model.GhiChu = model.GhiChu?.Trim();
