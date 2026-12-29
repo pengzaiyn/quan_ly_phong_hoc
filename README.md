@@ -39,14 +39,16 @@
 
 | Vai trò | Chức năng |
 | --- | --- |
-| **Sinh viên** *(truy cập tự do, không cần đăng nhập)* | - Xem Thời khóa biểu lịch học dạng lưới tuần hoặc danh sách<br>- Thanh chọn ngày cố định 7 ngày (`Hôm nay - 5` → `Hôm nay + 1`, tự cập nhật mỗi ngày, khóa Chủ nhật)<br>- Tra cứu phòng trống theo ngày, buổi, khung giờ, cơ sở và sức chứa<br>- Gửi đơn đăng ký phòng học (cấp Mã đơn `#ID`)<br>- Tra cứu & hủy đơn đang chờ duyệt bằng `Mã đơn + MSSV/Email` |
-| **Giảng viên** *(cần đăng nhập)* | - Xem TKB lịch dạy cá nhân và chuyển nhanh sang lịch toàn trường<br>- Tra cứu phòng trống & gửi đơn đăng ký phòng trực tiếp<br>- Theo dõi lịch sử, lý do từ chối và hủy đơn đang chờ duyệt<br>- Xem hồ sơ cá nhân và đổi mật khẩu |
-| **Quản trị viên (Admin)** | - Quản lý tài khoản người dùng (thêm, sửa, phân quyền, khóa/mở khóa)<br>- Quản lý danh sách phòng học theo cơ sở & trạng thái (`Hoạt động` / `Bảo trì`)<br>- Quản lý trang thiết bị từng phòng (số lượng, tình trạng `Tốt` / `Đang sửa chữa` / `Hỏng`)<br>- Cập nhật lịch học/lịch phòng (hỗ trợ lớp ghép, tự động chặn trùng phòng & trùng giảng viên)<br>- Duyệt / từ chối đơn đăng ký (tự ghi vào `LichPhong` khi duyệt, đồng bộ 2 chiều khi sửa hoặc xóa dòng lịch)<br>- Thống kê sử dụng phòng theo Tuần / Tháng / Năm, theo dõi thiết bị sự cố và xuất báo cáo CSV (UTF-8 mở chuẩn tiếng Việt trên Excel) |
+| **Sinh viên** *(truy cập tự do, không cần đăng nhập)* | - Xem Thời khóa biểu dạng **lưới thẻ 2 cột** trực quan (badge giờ, lớp, môn, giảng viên, cơ sở, phòng, ghi chú đỏ)<br>- Thanh chọn ngày cố định 7 ngày (`Hôm nay - 5` → `Hôm nay + 1`, tự cập nhật mỗi ngày, khóa Chủ nhật)<br>- **Tra cứu phòng trống theo giờ hiện tại** (`Đang trống` / `Đang bận` / `Bảo trì`), lọc nhanh theo trạng thái, cơ sở & sức chứa<br>- **Xem chi tiết phòng đang bận** (lúc nào trống tiếp theo, giờ học, giảng viên, môn, lý do, thiết bị & đăng ký khi trống)<br>- Gửi đơn đăng ký phòng gọn nhẹ (cấp Mã đơn `#ID`) và tra cứu/hủy đơn bằng `Mã đơn + MSSV/Email` |
+| **Giảng viên** *(cần đăng nhập)* | - Xem TKB lịch dạy cá nhân (lưới tuần hoặc thẻ theo ngày) và chuyển nhanh sang lịch toàn trường<br>- Tra cứu phòng trống theo giờ hiện tại & gửi đơn đăng ký phòng trực tiếp<br>- Theo dõi lịch sử, lý do từ chối và hủy đơn đang chờ duyệt<br>- Xem hồ sơ cá nhân và đổi mật khẩu |
+| **Quản trị viên (Admin)** | - Quản lý tài khoản người dùng (thêm, sửa, phân quyền, khóa/mở khóa & **Import danh sách giảng viên từ CSV UTF-8**)<br>- Quản lý danh sách **30 phòng học** theo 4 cơ sở & trạng thái (`Hoạt động` / `Bảo trì`)<br>- Quản lý trang thiết bị từng phòng (số lượng, tình trạng `Tốt` / `Đang sửa chữa` / `Hỏng` & **hộp thoại gọi thợ sửa chữa nhanh** qua Zalo/SMS/Điện thoại)<br>- Quản lý lịch học/lịch phòng (hỗ trợ lớp ghép, tự động chặn trùng phòng & trùng giảng viên)<br>- Duyệt / từ chối đơn đăng ký (tự ghi vào `LichPhong` khi duyệt, đồng bộ 2 chiều khi sửa hoặc xóa dòng lịch)<br>- Thống kê sử dụng phòng theo Tuần / Tháng / Năm, theo dõi thiết bị sự cố và xuất báo cáo CSV (UTF-8 mở chuẩn tiếng Việt trên Excel) |
 
 **Điểm nổi bật về giao diện & trải nghiệm:**
-- Hỗ trợ chuyển đổi chế độ **Sáng / Tối** (tự lưu trong `localStorage` và đồng bộ màu biểu đồ Chart.js).
-- Giao diện Responsive cho máy tính, máy tính bảng và điện thoại (menu trượt Offcanvas, thẻ lịch học theo ngày).
-- Hộp thoại xác nhận dùng chung (`#confirmModal`) cho mọi thao tác xóa, khóa, bảo trì hoặc hủy đơn.
+- **Tự động đồng bộ dữ liệu thật từ trường:** Tiến trình chạy nền `VietMyScheduleSyncBackgroundService` tự động đồng bộ lịch học, phòng học và danh sách giảng viên từ API công khai của `lichhoc.vietmycollege.com` mỗi `3` giờ (chống trùng phòng, chuẩn hóa Unicode NFC, bảo toàn lịch từ đơn đã duyệt `DangKyPhongId IS NOT NULL`).
+- **Phân trang `#449` đặt ở đầu danh sách** trên `/Timetable`, `/Timetable/AvailableRooms`, `/Rooms`, `/Users`, `/Equipments`, `/Schedules` (tự ẩn khi chỉ có 1 trang).
+- **Trang Đăng nhập** nền ảnh toàn cảnh tòa nhà trường Cao đẳng Việt Mỹ Hà Nội, gọn sạch (không lộ tài khoản mẫu trên giao diện).
+- Hỗ trợ chuyển đổi chế độ **Sáng / Tối** (tự lưu trong `localStorage`, đồng bộ màu biểu đồ Chart.js; trên máy tính di chuột vào nút Sáng/Tối để kéo **đèn dây `#465`**).
+- Bộ chữ **`Be Vietnam Pro`** sắc nét cho tiếng Việt, độ tương phản chuẩn WCAG, hiệu ứng **Skeleton shimmer** khi chờ tải thật (`> 150ms`), Responsive mobile (`390×844`) và hộp thoại xác nhận dùng chung (`#confirmModal`).
 
 ---
 
@@ -106,9 +108,10 @@ quan_ly_phong_hoc/
 │   ├── Controllers/                       # Account, Home, Users, Rooms, Equipments, Schedules, Bookings, Timetable, Statistics
 │   ├── Data/                              # ApplicationDbContext & DbSeeder
 │   ├── Models/                            # NguoiDung, PhongHoc, TrangThietBi, LichPhong, DangKyPhong, ViewModels
-│   ├── Views/                             # Giao diện Razor theo từng module & Shared/_Layout.cshtml
-│   ├── wwwroot/                           # CSS, JS, logo trường Cao đẳng Việt Mỹ Hà Nội
-│   ├── appsettings.json                   # Chuỗi kết nối SQL Server
+│   ├── Services/                          # VietMyScheduleSyncService & BackgroundService (đồng bộ API trường mỗi 3 giờ)
+│   ├── Views/                             # Giao diện Razor theo từng module, Shared/_Layout.cshtml & _RepairContactModal.cshtml
+│   ├── wwwroot/                           # CSS, JS (phân trang #449, đèn kéo #465, skeleton), logo & ảnh trường
+│   ├── appsettings.json                   # Chuỗi kết nối SQL Server & cấu hình API đồng bộ lịch trường
 │   └── QLPhongHoc_VietMy.csproj
 ├── QLPhongHoc_VietMy.sln
 └── README.md
@@ -142,6 +145,10 @@ Mở `QLPhongHoc_VietMy/appsettings.json` và chỉnh lại `DefaultConnection` 
 {
   "ConnectionStrings": {
     "DefaultConnection": "Server=localhost;Database=QLPhongHoc_VietMy;Trusted_Connection=True;TrustServerCertificate=True;"
+  },
+  "VietMyScheduleApi": {
+    "BaseUrl": "https://script.google.com/macros/s/AKfycbzVsNkv664Z1M9cM87C6nn3yRNvGEdKa5MJNHHF_GroYtea2TAd_JzPpK7yu072V-eVyA/exec",
+    "SyncIntervalMinutes": 180
   }
 }
 ```
@@ -170,8 +177,8 @@ Sau khi khởi động, mở trình duyệt tại địa chỉ hiển thị trê
 
 | Bảng | Mô tả |
 | --- | --- |
-| `NguoiDung` | Tài khoản **Admin** và **Giảng viên** (mã số, email, mật khẩu băm, vai trò, trạng thái) |
-| `PhongHoc` | Danh sách phòng theo 4 cơ sở (`Phúc diễn`, `Dinhle`, `Cầu Giấy`, `Online`), sức chứa, trạng thái |
+| `NguoiDung` | Tài khoản **Admin** (`2`) và **Giảng viên** (`77+` đồng bộ thật `GV001`–`GV077` từ lịch trường) |
+| `PhongHoc` | Danh sách **`30` phòng học** theo 4 cơ sở (`Phúc diễn`, `Dinhle`, `Cầu Giấy`, `Online`), sức chứa, trạng thái |
 | `TrangThietBi` | Thiết bị trong từng phòng (số lượng, tình trạng `Tốt` / `Đang sửa chữa` / `Hỏng`) |
 | `DangKyPhong` | Đơn đăng ký phòng của GV (liên kết `NguoiDangKyId`) và SV không đăng nhập (`TenNguoiDangKy`, `MaNguoiDangKy`, `LienHe`) |
 | `LichPhong` | Nguồn dữ liệu lịch sử dụng phòng duy nhất (bao gồm lịch cố định và lịch sinh tự động từ đơn đã duyệt) |
