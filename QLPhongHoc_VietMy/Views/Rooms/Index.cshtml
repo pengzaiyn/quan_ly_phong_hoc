@@ -8,20 +8,9 @@
         <h2 class="page-header-title">Quản lý phòng học</h2>
         <p class="page-header-sub">Danh sách phòng học theo cơ sở, sức chứa và trạng thái hoạt động</p>
     </div>
-    <div class="d-flex flex-wrap gap-2">
-        <form asp-action="SyncFromSchool" method="post" class="d-inline"
-              data-confirm="Quét danh sách phòng học từ API web trường (7 ngày gần nhất) và chỉ thêm những phòng chưa có? Các phòng đã tồn tại sẽ được bỏ qua để tránh trùng lặp."
-              data-confirm-title="Đồng bộ phòng từ web trường"
-              data-confirm-ok="Đồng bộ ngay"
-              data-confirm-class="btn-navy">
-            <button type="submit" class="btn btn-outline-navy btn-sm">
-                <i class="bi bi-arrow-repeat me-1"></i> Đồng bộ phòng trường
-            </button>
-        </form>
-        <a asp-action="Create" class="btn btn-primary btn-sm">
-            <i class="bi bi-plus-lg me-1"></i> Thêm phòng học
-        </a>
-    </div>
+    <a asp-action="Create" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i> Thêm phòng học
+    </a>
 </div>
 
 <div class="filter-bar">
