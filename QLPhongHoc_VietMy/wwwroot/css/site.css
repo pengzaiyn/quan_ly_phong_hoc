@@ -773,6 +773,7 @@ body {
 }
 
 .app-alert {
+    position: relative;
     border-radius: 10px;
     border: 1px solid transparent;
     padding: 12px 16px;
@@ -781,6 +782,13 @@ body {
     gap: 10px;
     margin-bottom: 16px;
     font-size: 0.9rem;
+}
+
+.app-alert .btn-close {
+    position: static;
+    margin-left: auto;
+    padding: 4px;
+    flex-shrink: 0;
 }
 
 .app-alert--success {
