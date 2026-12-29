@@ -668,3 +668,110 @@ document.addEventListener('click', function (e) {
         if (activeBtn && pop && pop.classList.contains('is-open')) positionPopover(activeBtn);
     }, { passive: true });
 })();
+
+(function () {
+    var timer = null;
+    var overlay = null;
+
+    function detectKind(targetPath) {
+        var p = (targetPath || window.location.pathname || '').toLowerCase();
+        if (p === '/' || p.indexOf('/home') === 0 || p.indexOf('/timetable') === 0) return 'cards';
+        return 'table';
+    }
+
+    function buildCardsHtml() {
+        var card =
+            '<div class="skel-card">' +
+            '<div class="d-flex justify-content-between align-items-center gap-2">' +
+            '<div class="skel-block" style="height:20px;width:42%;border-radius:999px"></div>' +
+            '<div class="skel-block" style="height:22px;width:68px;border-radius:999px"></div>' +
+            '</div>' +
+            '<div class="skel-block" style="height:18px;width:66%"></div>' +
+            '<div class="skel-block" style="height:14px;width:90%"></div>' +
+            '<div class="skel-block" style="height:14px;width:54%"></div>' +
+            '</div>';
+        return '<div class="skel-cards">' + card + card + card + card + card + card + '</div>';
+    }
+
+    function buildTableHtml() {
+        var row =
+            '<div class="skel-row">' +
+            '<div class="skel-block" style="height:15px"></div>' +
+            '<div class="skel-block" style="height:15px"></div>' +
+            '<div class="skel-block" style="height:15px"></div>' +
+            '<div class="skel-block" style="height:15px"></div>' +
+            '<div class="skel-block" style="height:15px"></div>' +
+            '</div>';
+        return '<div class="skel-table">' + row + row + row + row + row + row + row + row + '</div>';
+    }
+
+    function showSkeleton(targetPath) {
+        var host = document.querySelector('.app-content');
+        if (!host) return;
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.className = 'skel-overlay';
+                overlay.setAttribute('aria-hidden', 'true');
+            }
+            var body = detectKind(targetPath) === 'cards' ? buildCardsHtml() : buildTableHtml();
+            overlay.innerHTML =
+                '<div class="skel-head">' +
+                '<div style="flex:1;max-width:340px">' +
+                '<div class="skel-block mb-2" style="height:26px;width:72%"></div>' +
+                '<div class="skel-block" style="height:14px;width:95%"></div>' +
+                '</div>' +
+                '<div class="skel-block" style="height:32px;width:140px;border-radius:8px"></div>' +
+                '</div>' +
+                '<div class="skel-filter">' +
+                '<div class="skel-block" style="height:34px"></div>' +
+                '<div class="skel-block" style="height:34px"></div>' +
+                '<div class="skel-block" style="height:34px"></div>' +
+                '<div class="skel-block" style="height:34px"></div>' +
+                '</div>' +
+                body;
+            if (!overlay.isConnected) host.appendChild(overlay);
+            void overlay.offsetWidth;
+            overlay.classList.add('is-visible');
+        }, 150);
+    }
+
+    function hideSkeleton() {
+        clearTimeout(timer);
+        if (overlay) overlay.classList.remove('is-visible');
+    }
+
+    document.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var a = e.target.closest('a[href]');
+        if (!a) return;
+        if (a.hasAttribute('download') || a.getAttribute('target') === '_blank' || a.hasAttribute('data-bs-toggle')) return;
+        var raw = a.getAttribute('href') || '';
+        if (!raw || raw.charAt(0) === '#' || raw.indexOf('javascript:') === 0 || raw.indexOf('mailto:') === 0 || raw.indexOf('tel:') === 0) return;
+        try {
+            var url = new URL(a.href, window.location.href);
+            if (url.origin !== window.location.origin) return;
+            if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash) return;
+            showSkeleton(url.pathname);
+        } catch (er) { }
+    });
+
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+        if (!form || e.defaultPrevented) return;
+        if (form.matches && form.matches('form[data-confirm]') && form.dataset.confirmed !== '1') return;
+        if (form.getAttribute('target') === '_blank') return;
+        var actionAttr = form.getAttribute('action') || window.location.pathname;
+        if (actionAttr.toLowerCase().indexOf('exportcsv') !== -1 || actionAttr.toLowerCase().indexOf('download') !== -1) return;
+        try {
+            var url = new URL(actionAttr, window.location.href);
+            showSkeleton(url.pathname);
+        } catch (er) {
+            showSkeleton(window.location.pathname);
+        }
+    });
+
+    window.addEventListener('pageshow', hideSkeleton);
+    window.addEventListener('pagehide', hideSkeleton);
+})();
