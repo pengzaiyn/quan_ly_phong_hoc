@@ -9,9 +9,20 @@
         <h2 class="page-header-title">Cập nhật lịch học</h2>
         <p class="page-header-sub">Quản lý lịch sử dụng phòng toàn trường, tự động kiểm tra trùng phòng và trùng giờ giảng viên</p>
     </div>
-    <a asp-action="Create" class="btn btn-primary btn-sm">
-        <i class="bi bi-plus-lg me-1"></i> Thêm lịch học
-    </a>
+    <div class="d-flex flex-wrap gap-2">
+        <form asp-action="SyncFromSchool" method="post" class="d-inline"
+              data-confirm="Đồng bộ lịch học chính khóa 7 ngày (Hôm nay - 5 đến Hôm nay + 1) từ web trường lichhoc.vietmycollege.com? Các lịch từ đơn đăng ký đã duyệt vẫn được giữ nguyên."
+              data-confirm-title="Đồng bộ lịch từ web trường"
+              data-confirm-ok="Đồng bộ ngay"
+              data-confirm-class="btn-navy">
+            <button type="submit" class="btn btn-outline-navy btn-sm">
+                <i class="bi bi-arrow-repeat me-1"></i> Đồng bộ lịch trường
+            </button>
+        </form>
+        <a asp-action="Create" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg me-1"></i> Thêm lịch học
+        </a>
+    </div>
 </div>
 
 <div class="filter-bar">
@@ -60,6 +71,25 @@
     </form>
 </div>
 
+@if (Model.Any())
+{
+    <div class="u449-wrap u449-wrap--top" data-u449 hidden>
+        <div class="u449-meta" data-u449-meta></div>
+        <nav class="u449-nav" aria-label="Phân trang danh sách lịch học">
+            <button type="button" class="u449-ar u449-pv" aria-label="Trang trước">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" /></svg>
+            </button>
+            <div class="u449-sl" data-u449-slots>
+                <span class="u449-pill" aria-hidden="true"></span>
+            </div>
+            <button type="button" class="u449-ar u449-nx" aria-label="Trang sau">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+            </button>
+        </nav>
+        <p class="u449-live" role="status" aria-live="polite"></p>
+    </div>
+}
+
 <div class="card-clean overflow-hidden">
     <div class="table-responsive">
         <table class="table table-app align-middle">
@@ -75,7 +105,7 @@
                     <th class="text-end">Thao tác</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody data-paged-grid data-page-size="15" data-page-label="lịch học">
                 @if (!Model.Any())
                 {
                     <tr>
@@ -93,7 +123,7 @@
                     foreach (var l in Model)
                     {
                         var buoiBadge = l.Buoi == "Chiều" ? "status-badge--warning" : (l.Buoi == "Tối" ? "status-badge--navy" : "status-badge--info");
-                        <tr>
+                        <tr data-paged-item>
                             <td>
                                 <div class="fw-semibold">@l.NgayHoc.ToString("dd/MM/yyyy")</div>
                                 <span class="status-badge @buoiBadge mt-1">@l.Buoi</span>

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using QLPhongHoc_VietMy.Data;
 using QLPhongHoc_VietMy.Models;
+using QLPhongHoc_VietMy.Services;
 
 namespace QLPhongHoc_VietMy.Controllers;
 
@@ -11,10 +12,12 @@ namespace QLPhongHoc_VietMy.Controllers;
 public class SchedulesController : Controller
 {
     private readonly ApplicationDbContext _db;
+    private readonly VietMyScheduleSyncService _syncService;
 
-    public SchedulesController(ApplicationDbContext db)
+    public SchedulesController(ApplicationDbContext db, VietMyScheduleSyncService syncService)
     {
         _db = db;
+        _syncService = syncService;
     }
 
     private static string ResolveBuoi(TimeSpan start)
@@ -241,5 +244,34 @@ public class SchedulesController : Controller
         await _db.SaveChangesAsync();
         TempData["Success"] = "Đã xóa lịch phòng.";
         return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SyncFromSchool(DateTime? ngay)
+    {
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        int? actorId = int.TryParse(userIdStr, out var adminId) ? adminId : null;
+
+        var result = ngay.HasValue
+            ? await _syncService.SyncDateAsync(ngay.Value.Date, actorId)
+            : await _syncService.SyncWindowAsync(actorId);
+
+        if (result.DatesSynced > 0)
+        {
+            var extraRoom = result.NewRoomsAdded > 0 ? $", thêm mới {result.NewRoomsAdded} phòng" : "";
+            var errNote = result.Errors.Count > 0 ? $" (lưu ý {result.Errors.Count} ngày lỗi mạng)" : "";
+            TempData["Success"] = $"Đã đồng bộ {result.RecordsAdded} lịch học cho {result.DatesSynced} ngày từ web trường{extraRoom}{errNote}.";
+        }
+        else if (result.Errors.Count > 0)
+        {
+            TempData["Error"] = $"Không thể đồng bộ lịch trường: {string.Join("; ", result.Errors.Take(2))}";
+        }
+        else
+        {
+            TempData["Error"] = "Không có dữ liệu lịch học nào trả về từ web trường cho khoảng ngày đã chọn.";
+        }
+
+        return RedirectToAction(nameof(Index), new { ngay = ngay?.ToString("yyyy-MM-dd") });
     }
 }
