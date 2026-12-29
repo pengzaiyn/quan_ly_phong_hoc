@@ -47,3 +47,31 @@ public class StatisticsViewModel
     public List<TrangThietBi> DanhSachThietBiSuCo { get; set; } = new();
 }
 
+public class BusySlotDetailViewModel
+{
+    public string Buoi { get; set; } = string.Empty;
+    public TimeSpan GioBatDau { get; set; }
+    public TimeSpan GioKetThuc { get; set; }
+    public string TenLop { get; set; } = string.Empty;
+    public string MonHoc { get; set; } = string.Empty;
+    public string TenGiangVien { get; set; } = string.Empty;
+    public string? LyDo { get; set; }
+    public string? GhiChu { get; set; }
+    public bool LaTuDonDangKy { get; set; }
+}
+
+public class AvailableRoomCardViewModel
+{
+    public PhongHoc PhongHoc { get; set; } = new();
+    public string TrangThaiHienTai { get; set; } = "Trong";
+    public string? LopHienTai { get; set; }
+    public string? MonHienTai { get; set; }
+    public TimeSpan? BanTuGio { get; set; }
+    public TimeSpan? BanDenGio { get; set; }
+    public TimeSpan? TrongTuGio { get; set; }
+    public TimeSpan? TrongDenGio { get; set; }
+    public string? LopTiepTheo { get; set; }
+    public List<BusySlotDetailViewModel> LichDangBan { get; set; } = new();
+    public List<BusySlotDetailViewModel> LichSapToi { get; set; } = new();
+}
+

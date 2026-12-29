@@ -1,21 +1,29 @@
-@model IEnumerable<QLPhongHoc_VietMy.Models.PhongHoc>
+@model IEnumerable<QLPhongHoc_VietMy.Models.AvailableRoomCardViewModel>
 @{
     ViewData["Title"] = "Tra cứu phòng trống theo ngày / giờ";
-    var rooms = Model.ToList();
+    var cards = Model.ToList();
+    var statusFilter = ViewBag.TrangThaiLoc as string ?? string.Empty;
+    var countTatCa = (int)(ViewBag.CountTatCa ?? 0);
+    var countTrong = (int)(ViewBag.CountTrong ?? 0);
+    var countBan = (int)(ViewBag.CountBan ?? 0);
+    var countBaoTri = (int)(ViewBag.CountBaoTri ?? 0);
 }
 
 <div class="page-header">
     <div>
         <h2 class="page-header-title">Tra cứu phòng trống</h2>
-        <p class="page-header-sub">Tìm phòng đang trống theo ngày, buổi, khung giờ và sức chứa tối thiểu</p>
+        <p class="page-header-sub">
+            Tự động kiểm tra toàn bộ phòng học theo khung giờ <strong>@ViewBag.GioBatDau – @ViewBag.GioKetThuc</strong> ngày <strong>@DateTime.Parse((string)ViewBag.Ngay).ToString("dd/MM/yyyy")</strong>
+        </p>
     </div>
     <span class="status-badge status-badge--success">
-        <i class="bi bi-check-circle-fill"></i> @rooms.Count phòng còn trống
+        <i class="bi bi-check-circle-fill"></i> @countTrong phòng đang trống
     </span>
 </div>
 
 <div class="filter-bar">
     <form method="get" class="row g-2 align-items-end">
+        <input type="hidden" name="trangThaiLoc" value="@statusFilter" />
         <div class="col-6 col-md-3">
             <label class="form-label small mb-1">Ngày sử dụng *</label>
             <input type="date" name="ngay" value="@ViewBag.Ngay" class="form-control form-control-sm" required />
@@ -51,8 +59,8 @@
             <input type="number" name="sucChuaMin" value="@ViewBag.SucChuaMin" min="1" class="form-control form-control-sm" placeholder="vd: 30 chỗ" />
         </div>
         <div class="col-md-4 d-flex gap-2 justify-content-md-end">
-            <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search me-1"></i> Tìm phòng trống</button>
-            <a asp-action="AvailableRooms" class="btn btn-outline-secondary btn-sm">Đặt lại</a>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search me-1"></i> Tìm phòng</button>
+            <a asp-action="AvailableRooms" class="btn btn-outline-secondary btn-sm">Giờ hiện tại</a>
         </div>
     </form>
 </div>
@@ -64,77 +72,351 @@
         <span>@ViewBag.Error</span>
     </div>
 }
-else if (!rooms.Any())
-{
-    <div class="card-clean">
-        <div class="empty-state">
-            <i class="bi bi-door-closed"></i>
-            <div class="empty-state-title">Không có phòng trống trong khung giờ đã chọn</div>
-            <div class="small">Hãy thử đổi sang khung giờ, buổi hoặc cơ sở khác.</div>
-        </div>
-    </div>
-}
 else
 {
-    <div class="u449-wrap u449-wrap--top" data-u449 hidden>
-        <div class="u449-meta" data-u449-meta></div>
-        <nav class="u449-nav" aria-label="Phân trang danh sách phòng trống">
-            <button type="button" class="u449-ar u449-pv" aria-label="Trang trước">
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" /></svg>
-            </button>
-            <div class="u449-sl" data-u449-slots>
-                <span class="u449-pill" aria-hidden="true"></span>
-            </div>
-            <button type="button" class="u449-ar u449-nx" aria-label="Trang sau">
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
-            </button>
-        </nav>
-        <p class="u449-live" role="status" aria-live="polite"></p>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a asp-action="AvailableRooms"
+           asp-route-ngay="@ViewBag.Ngay"
+           asp-route-buoi="@ViewBag.Buoi"
+           asp-route-gioBatDau="@ViewBag.GioBatDau"
+           asp-route-gioKetThuc="@ViewBag.GioKetThuc"
+           asp-route-coSo="@ViewBag.CoSo"
+           asp-route-sucChuaMin="@ViewBag.SucChuaMin"
+           asp-route-trangThaiLoc=""
+           class="status-badge session-pill-link @(statusFilter == "" ? "status-badge--navy is-active" : "status-badge--muted")">
+            Tất cả (@countTatCa)
+        </a>
+        <a asp-action="AvailableRooms"
+           asp-route-ngay="@ViewBag.Ngay"
+           asp-route-buoi="@ViewBag.Buoi"
+           asp-route-gioBatDau="@ViewBag.GioBatDau"
+           asp-route-gioKetThuc="@ViewBag.GioKetThuc"
+           asp-route-coSo="@ViewBag.CoSo"
+           asp-route-sucChuaMin="@ViewBag.SucChuaMin"
+           asp-route-trangThaiLoc="Trong"
+           class="status-badge session-pill-link @(statusFilter == "Trong" ? "status-badge--success is-active" : "status-badge--muted")">
+            <i class="bi bi-check-circle-fill"></i> Đang trống (@countTrong)
+        </a>
+        <a asp-action="AvailableRooms"
+           asp-route-ngay="@ViewBag.Ngay"
+           asp-route-buoi="@ViewBag.Buoi"
+           asp-route-gioBatDau="@ViewBag.GioBatDau"
+           asp-route-gioKetThuc="@ViewBag.GioKetThuc"
+           asp-route-coSo="@ViewBag.CoSo"
+           asp-route-sucChuaMin="@ViewBag.SucChuaMin"
+           asp-route-trangThaiLoc="Ban"
+           class="status-badge session-pill-link @(statusFilter == "Ban" ? "status-badge--danger is-active" : "status-badge--muted")">
+            <i class="bi bi-clock-fill"></i> Đang bận (@countBan)
+        </a>
+        <a asp-action="AvailableRooms"
+           asp-route-ngay="@ViewBag.Ngay"
+           asp-route-buoi="@ViewBag.Buoi"
+           asp-route-gioBatDau="@ViewBag.GioBatDau"
+           asp-route-gioKetThuc="@ViewBag.GioKetThuc"
+           asp-route-coSo="@ViewBag.CoSo"
+           asp-route-sucChuaMin="@ViewBag.SucChuaMin"
+           asp-route-trangThaiLoc="BaoTri"
+           class="status-badge session-pill-link @(statusFilter == "BaoTri" ? "status-badge--warning is-active" : "status-badge--muted")">
+            <i class="bi bi-tools"></i> Bảo trì (@countBaoTri)
+        </a>
     </div>
 
-    <div class="row g-3" data-paged-grid data-page-size="6" data-page-label="phòng trống">
-        @foreach (var p in rooms)
-        {
-            <div class="col-md-6 col-xl-4" data-paged-item>
-                <div class="room-card">
-                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                        <div>
-                            <div class="fw-bold fs-6">@p.MaPhong</div>
-                            <div class="small text-muted">@p.TenPhong</div>
+    @if (!cards.Any())
+    {
+        <div class="card-clean">
+            <div class="empty-state">
+                <i class="bi bi-door-closed"></i>
+                <div class="empty-state-title">Không có phòng học phù hợp bộ lọc</div>
+                <div class="small">Hãy thử đổi sang trạng thái, khung giờ hoặc cơ sở khác.</div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="u449-wrap u449-wrap--top" data-u449 hidden>
+            <div class="u449-meta" data-u449-meta></div>
+            <nav class="u449-nav" aria-label="Phân trang danh sách phòng học">
+                <button type="button" class="u449-ar u449-pv" aria-label="Trang trước">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" /></svg>
+                </button>
+                <div class="u449-sl" data-u449-slots>
+                    <span class="u449-pill" aria-hidden="true"></span>
+                </div>
+                <button type="button" class="u449-ar u449-nx" aria-label="Trang sau">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+                </button>
+            </nav>
+            <p class="u449-live" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="row g-3" data-paged-grid data-page-size="9" data-page-label="phòng học">
+            @foreach (var card in cards)
+            {
+                var p = card.PhongHoc;
+                var isFree = card.TrangThaiHienTai == "Trong";
+                var isBusy = card.TrangThaiHienTai == "Ban";
+                var isMaint = card.TrangThaiHienTai == "BaoTri";
+                <div class="col-md-6 col-xl-4" data-paged-item>
+                    <div class="room-card @(isBusy ? "room-card--busy" : "") @(isMaint ? "opacity-75" : "")"
+                         @if (isBusy)
+                         {
+                             <text>role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#busyRoomModal_@p.Id" style="cursor: pointer;"</text>
+                         }>
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <div>
+                                <div class="fw-bold fs-6">@p.MaPhong</div>
+                                <div class="small text-muted">@p.TenPhong</div>
+                            </div>
+                            @if (isFree)
+                            {
+                                <span class="status-badge status-badge--success">Còn trống</span>
+                            }
+                            else if (isBusy)
+                            {
+                                <span class="status-badge status-badge--danger">Đang bận</span>
+                            }
+                            else
+                            {
+                                <span class="status-badge status-badge--warning">Bảo trì</span>
+                            }
                         </div>
-                        <span class="status-badge status-badge--success">Còn trống</span>
-                    </div>
 
-                    <div class="d-flex flex-wrap gap-2 mb-3 small">
-                        <span class="status-badge status-badge--navy"><i class="bi bi-geo-alt"></i> @(p.CoSo == "Dinhle" ? "Đinh lê" : p.CoSo)</span>
-                        <span class="status-badge status-badge--muted"><i class="bi bi-tag"></i> @p.LoaiPhong</span>
-                        <span class="status-badge status-badge--muted"><i class="bi bi-people"></i> @p.SucChua chỗ</span>
-                    </div>
+                        <div class="d-flex flex-wrap gap-2 mb-3 small">
+                            <span class="status-badge status-badge--navy"><i class="bi bi-geo-alt"></i> @(p.CoSo == "Dinhle" ? "Đinh lê" : p.CoSo)</span>
+                            @if (!string.Equals(p.LoaiPhong, p.CoSo, StringComparison.OrdinalIgnoreCase))
+                            {
+                                <span class="status-badge status-badge--muted"><i class="bi bi-tag"></i> @p.LoaiPhong</span>
+                            }
+                            <span class="status-badge status-badge--muted"><i class="bi bi-people"></i> @p.SucChua chỗ</span>
+                        </div>
 
-                    <div class="small text-muted mb-3 flex-grow-1">
-                        <strong class="d-block mb-1" style="color: var(--app-text);">Trang thiết bị:</strong>
-                        @if (p.TrangThietBis.Count == 0)
+                        <div class="small mb-2">
+                            @if (isFree)
+                            {
+                                if (card.TrongDenGio.HasValue)
+                                {
+                                    <span class="text-success fw-semibold">
+                                        <i class="bi bi-clock me-1"></i>Trống đến @card.TrongDenGio.Value.ToString(@"hh\:mm")
+                                    </span>
+                                    <span class="text-muted"> (lớp sau: @card.LopTiepTheo)</span>
+                                }
+                                else
+                                {
+                                    <span class="text-success fw-semibold">
+                                        <i class="bi bi-check2-circle me-1"></i>Trống đến hết ngày
+                                    </span>
+                                }
+                            }
+                            else if (isBusy)
+                            {
+                                <div class="text-danger fw-semibold">
+                                    <i class="bi bi-clock-fill me-1"></i>Có lớp @card.BanTuGio?.ToString(@"hh\:mm") – @card.BanDenGio?.ToString(@"hh\:mm")
+                                </div>
+                                <div class="text-muted text-truncate" title="@card.LopHienTai - @card.MonHienTai">
+                                    @card.LopHienTai · @card.MonHienTai
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-warning fw-semibold">
+                                    <i class="bi bi-tools me-1"></i>Phòng tạm ngưng để bảo trì
+                                </span>
+                            }
+                        </div>
+
+                        <div class="small text-muted mb-3 flex-grow-1">
+                            <strong class="d-block mb-1" style="color: var(--app-text);">Trang thiết bị:</strong>
+                            @if (p.TrangThietBis.Count == 0)
+                            {
+                                <span>Chưa cập nhật thiết bị</span>
+                            }
+                            else
+                            {
+                                @string.Join(", ", p.TrangThietBis.Select(t => $"{t.TenThietBi} ({t.SoLuong})"))
+                            }
+                        </div>
+
+                        @if (isFree)
                         {
-                            <span>Chưa cập nhật thiết bị</span>
+                            var prefillEnd = card.TrongDenGio.HasValue && card.TrongDenGio.Value > TimeSpan.Parse((string)ViewBag.GioBatDau) && card.TrongDenGio.Value < TimeSpan.Parse((string)ViewBag.GioKetThuc)
+                                ? card.TrongDenGio.Value.ToString(@"hh\:mm")
+                                : (string)ViewBag.GioKetThuc;
+                            <a asp-controller="Bookings"
+                               asp-action="Create"
+                               asp-route-phongHocId="@p.Id"
+                               asp-route-ngay="@ViewBag.Ngay"
+                               asp-route-buoi="@ViewBag.Buoi"
+                               asp-route-gioBatDau="@ViewBag.GioBatDau"
+                               asp-route-gioKetThuc="@prefillEnd"
+                               class="btn btn-primary btn-sm w-100 mt-auto">
+                                <i class="bi bi-pencil-square me-1"></i> Đăng ký ngay
+                            </a>
+                        }
+                        else if (isBusy)
+                        {
+                            <button type="button"
+                                    class="btn btn-outline-danger btn-sm w-100 mt-auto"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#busyRoomModal_@p.Id">
+                                <i class="bi bi-info-circle me-1"></i> Xem chi tiết (đến @card.BanDenGio?.ToString(@"hh\:mm"))
+                            </button>
                         }
                         else
                         {
-                            @string.Join(", ", p.TrangThietBis.Select(t => $"{t.TenThietBi} ({t.SoLuong})"))
+                            <button type="button" class="btn btn-outline-warning btn-sm w-100 mt-auto" disabled>
+                                <i class="bi bi-tools me-1"></i> Đang bảo trì
+                            </button>
                         }
                     </div>
+                </div>
+            }
+        </div>
 
-                    <a asp-controller="Bookings"
-                       asp-action="Create"
-                       asp-route-phongHocId="@p.Id"
-                       asp-route-ngay="@ViewBag.Ngay"
-                       asp-route-buoi="@ViewBag.Buoi"
-                       asp-route-gioBatDau="@ViewBag.GioBatDau"
-                       asp-route-gioKetThuc="@ViewBag.GioKetThuc"
-                       class="btn btn-primary btn-sm w-100 mt-auto">
-                        <i class="bi bi-pencil-square me-1"></i> Đăng ký ngay
-                    </a>
+        @foreach (var card in cards.Where(c => c.TrangThaiHienTai == "Ban"))
+        {
+            var p = card.PhongHoc;
+            var coSoText = p.CoSo == "Dinhle" ? "Đinh lê" : p.CoSo;
+            var freeFrom = card.TrongTuGio ?? card.BanDenGio ?? new TimeSpan(17, 0, 0);
+            var canBookLater = freeFrom < new TimeSpan(21, 0, 0);
+            var nextEnd = card.TrongDenGio ?? new TimeSpan(21, 30, 0);
+            if (nextEnd <= freeFrom)
+            {
+                nextEnd = freeFrom.Add(TimeSpan.FromHours(1));
+                if (nextEnd > new TimeSpan(23, 59, 0))
+                    nextEnd = new TimeSpan(23, 59, 0);
+            }
+            var freeBuoi = freeFrom.TotalHours < 12 ? "Sáng" : (freeFrom.TotalHours < 17.5 ? "Chiều" : "Tối");
+            <div class="modal fade" id="busyRoomModal_@p.Id" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <div>
+                                <h6 class="modal-title fw-bold d-flex align-items-center gap-2 mb-0">
+                                    <span>@p.MaPhong – @p.TenPhong</span>
+                                    <span class="status-badge status-badge--danger">Đang bận</span>
+                                </h6>
+                                <div class="small text-muted mt-1">
+                                    <i class="bi bi-geo-alt me-1"></i>@coSoText · @p.LoaiPhong · @p.SucChua chỗ · Ngày @DateTime.Parse((string)ViewBag.Ngay).ToString("dd/MM/yyyy")
+                                </div>
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="app-alert @(canBookLater ? "app-alert--info" : "app-alert--danger") py-2 small mb-3">
+                                <i class="bi @(canBookLater ? "bi-clock-history" : "bi-calendar-x") flex-shrink-0"></i>
+                                <span>
+                                    @if (card.TrongDenGio.HasValue)
+                                    {
+                                        <text>Trống từ <strong>@freeFrom.ToString(@"hh\:mm")</strong> đến <strong>@card.TrongDenGio.Value.ToString(@"hh\:mm")</strong> (lớp tiếp theo: @card.LopTiepTheo).</text>
+                                    }
+                                    else if (canBookLater)
+                                    {
+                                        <text>Trống từ <strong>@freeFrom.ToString(@"hh\:mm")</strong> đến <strong>hết ngày</strong>.</text>
+                                    }
+                                    else
+                                    {
+                                        <text>Phòng kín lịch đến <strong>@freeFrom.ToString(@"hh\:mm")</strong> (hết ca học trong ngày).</text>
+                                    }
+                                </span>
+                            </div>
+
+                            <div class="small fw-bold text-uppercase text-muted mb-2">Lớp đang sử dụng phòng (@card.LichDangBan.Count)</div>
+                            <div class="d-flex flex-column gap-2 mb-3">
+                                @foreach (var slot in card.LichDangBan)
+                                {
+                                    <div class="p-3 rounded-3" style="background-color: var(--app-surface-alt); border: 1px solid var(--app-border);">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                            <span class="status-badge status-badge--navy">
+                                                <i class="bi bi-clock"></i> @slot.GioBatDau.ToString(@"hh\:mm") – @slot.GioKetThuc.ToString(@"hh\:mm") (@slot.Buoi)
+                                            </span>
+                                            <span class="status-badge @(slot.LaTuDonDangKy ? "status-badge--success" : "status-badge--info")">
+                                                @(slot.LaTuDonDangKy ? "Đơn đăng ký đã duyệt" : "Lịch học chính khóa")
+                                            </span>
+                                        </div>
+                                        <div class="row g-2 small">
+                                            <div class="col-md-6">
+                                                <span class="text-muted">Môn học:</span>
+                                                <div class="fw-semibold">@slot.MonHoc</div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <span class="text-muted">Lớp / Nhóm:</span>
+                                                <div class="fw-semibold">@slot.TenLop</div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <span class="text-muted">Giảng viên / Người sử dụng:</span>
+                                                <div class="fw-semibold">@slot.TenGiangVien</div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <span class="text-muted">Lý do:</span>
+                                                <div class="fw-semibold">@slot.LyDo</div>
+                                            </div>
+                                            @if (!string.IsNullOrWhiteSpace(slot.GhiChu))
+                                            {
+                                                <div class="col-12">
+                                                    <span class="text-muted">Ghi chú:</span>
+                                                    <div class="fw-semibold text-danger">@slot.GhiChu</div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                            @if (card.LichSapToi.Any())
+                            {
+                                <div class="small fw-bold text-uppercase text-muted mb-2">Lịch còn lại trong ngày (@card.LichSapToi.Count)</div>
+                                <div class="d-flex flex-column gap-2 mb-3">
+                                    @foreach (var next in card.LichSapToi)
+                                    {
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small p-2 rounded-2" style="border: 1px dashed var(--app-border);">
+                                            <div>
+                                                <span class="fw-semibold">@next.GioBatDau.ToString(@"hh\:mm") – @next.GioKetThuc.ToString(@"hh\:mm")</span>
+                                                <span class="text-muted"> · @next.TenLop · @next.MonHoc</span>
+                                            </div>
+                                            <span class="text-muted">@next.TenGiangVien</span>
+                                        </div>
+                                    }
+                                </div>
+                            }
+
+                            <div class="small">
+                                <span class="fw-bold text-muted text-uppercase d-block mb-1">Trang thiết bị phòng</span>
+                                @if (p.TrangThietBis.Count == 0)
+                                {
+                                    <span class="text-muted">Chưa cập nhật thiết bị.</span>
+                                }
+                                else
+                                {
+                                    <div class="d-flex flex-wrap gap-2">
+                                        @foreach (var tb in p.TrangThietBis)
+                                        {
+                                            <span class="status-badge @(tb.TinhTrang == "Tot" ? "status-badge--muted" : (tb.TinhTrang == "DangSuaChua" ? "status-badge--warning" : "status-badge--danger"))">
+                                                @tb.TenThietBi (SL: @tb.SoLuong)
+                                            </span>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                            @if (canBookLater)
+                            {
+                                <a asp-controller="Bookings"
+                                   asp-action="Create"
+                                   asp-route-phongHocId="@p.Id"
+                                   asp-route-ngay="@ViewBag.Ngay"
+                                   asp-route-buoi="@freeBuoi"
+                                   asp-route-gioBatDau="@freeFrom.ToString(@"hh\:mm")"
+                                   asp-route-gioKetThuc="@nextEnd.ToString(@"hh\:mm")"
+                                   class="btn btn-primary btn-sm">
+                                    <i class="bi bi-pencil-square me-1"></i> Đăng ký khi trống (từ @freeFrom.ToString(@"hh\:mm"))
+                                </a>
+                            }
+                        </div>
+                    </div>
                 </div>
             </div>
         }
-    </div>
+    }
 }
