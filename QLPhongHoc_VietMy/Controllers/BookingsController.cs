@@ -40,6 +40,13 @@ public class BookingsController : Controller
             .ToListAsync();
     }
 
+    private static string ResolveBuoi(TimeSpan start)
+    {
+        if (start.TotalHours < 12) return "Sáng";
+        if (start.TotalHours < 17.5) return "Chiều";
+        return "Tối";
+    }
+
     [AllowAnonymous]
     [HttpGet]
     public async Task<IActionResult> Create(int? phongHocId, DateTime? ngay, string? buoi, string? gioBatDau, string? gioKetThuc)
@@ -49,14 +56,28 @@ public class BookingsController : Controller
 
         await LoadActiveRoomsAsync();
 
-        var start = TimeSpan.TryParse(gioBatDau, out var s) ? s : new TimeSpan(7, 30, 0);
-        var end = TimeSpan.TryParse(gioKetThuc, out var e) ? e : new TimeSpan(11, 30, 0);
+        var selectedBuoi = string.IsNullOrWhiteSpace(buoi) ? "Sáng" : buoi;
+        var hasStart = TimeSpan.TryParse(gioBatDau, out var s);
+        var start = hasStart ? s : selectedBuoi switch
+        {
+            "Chiều" => new TimeSpan(13, 0, 0),
+            "Tối" => new TimeSpan(18, 30, 0),
+            _ => new TimeSpan(7, 30, 0)
+        };
+        var end = TimeSpan.TryParse(gioKetThuc, out var e) ? e : selectedBuoi switch
+        {
+            "Chiều" => new TimeSpan(17, 0, 0),
+            "Tối" => new TimeSpan(21, 30, 0),
+            _ => new TimeSpan(11, 30, 0)
+        };
+        if (hasStart)
+            selectedBuoi = ResolveBuoi(start);
 
         return View(new DangKyPhong
         {
             PhongHocId = phongHocId ?? 0,
             NgaySuDung = ngay ?? DateTime.Today,
-            Buoi = string.IsNullOrWhiteSpace(buoi) ? "Sáng" : buoi,
+            Buoi = selectedBuoi,
             GioBatDau = start,
             GioKetThuc = end
         });
@@ -105,6 +126,7 @@ public class BookingsController : Controller
             ModelState.AddModelError(nameof(DangKyPhong.GioKetThuc), "Giờ kết thúc phải lớn hơn giờ bắt đầu.");
 
         model.NgaySuDung = model.NgaySuDung.Date;
+        model.Buoi = ResolveBuoi(model.GioBatDau);
         model.TenLop = model.TenLop?.Trim() ?? string.Empty;
         model.MonHoc = model.MonHoc?.Trim() ?? string.Empty;
         model.LyDo = model.LyDo?.Trim() ?? string.Empty;
