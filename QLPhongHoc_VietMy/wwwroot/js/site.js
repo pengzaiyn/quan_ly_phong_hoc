@@ -775,3 +775,53 @@ document.addEventListener('click', function (e) {
     window.addEventListener('pageshow', hideSkeleton);
     window.addEventListener('pagehide', hideSkeleton);
 })();
+
+(function () {
+    var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (rm || !('IntersectionObserver' in window)) return;
+
+    var host = document.querySelector('.app-content');
+    if (!host) return;
+
+    var selector = '.filter-bar, .day-picker, .kpi-card, .card-clean, .form-section, .tt-card, .room-card';
+    var targets = Array.prototype.slice.call(host.querySelectorAll(selector));
+    if (!targets.length) return;
+
+    var revealBatch = 0;
+    var batchTimer = null;
+
+    var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            var el = entry.target;
+            var delay = Math.min(revealBatch, 6) * 35;
+            revealBatch++;
+            clearTimeout(batchTimer);
+            batchTimer = setTimeout(function () { revealBatch = 0; }, 120);
+            el.style.setProperty('--reveal-delay', delay + 'ms');
+            el.classList.add('is-revealed');
+            io.unobserve(el);
+        });
+    }, { threshold: 0.04, rootMargin: '0px 0px -24px 0px' });
+
+    targets.forEach(function (el) {
+        if (el.closest('.modal')) return;
+        el.classList.add('reveal-item');
+        io.observe(el);
+    });
+
+    host.addEventListener('click', function (e) {
+        if (!e.target.closest('[data-u449]')) return;
+        setTimeout(function () {
+            var hiddenItems = host.querySelectorAll('.reveal-item:not(.is-revealed)');
+            hiddenItems.forEach(function (el) {
+                var rect = el.getBoundingClientRect();
+                if (rect.width > 0 && rect.height > 0 && rect.top < window.innerHeight + 60) {
+                    el.style.setProperty('--reveal-delay', '0ms');
+                    el.classList.add('is-revealed');
+                    io.unobserve(el);
+                }
+            });
+        }, 30);
+    });
+})();
