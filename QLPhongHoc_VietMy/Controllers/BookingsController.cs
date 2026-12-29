@@ -398,12 +398,6 @@ public class BookingsController : Controller
             return RedirectToAction(nameof(Approve));
         }
 
-        if (item.NgaySuDung.Date < DateTime.Today)
-        {
-            TempData["Error"] = "Không thể duyệt đơn có ngày sử dụng đã qua.";
-            return RedirectToAction(nameof(Approve));
-        }
-
         item.TrangThai = "TuChoi";
         item.LyDoTuChoi = string.IsNullOrWhiteSpace(lyDoTuChoi) ? "Không đáp ứng điều kiện sử dụng phòng" : lyDoTuChoi.Trim();
         item.NguoiDuyetId = GetCurrentUserId();
