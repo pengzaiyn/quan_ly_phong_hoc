@@ -432,34 +432,80 @@ else
 @foreach (var entry in indexedItems)
 {
     var item = entry.Item;
+    var buoiBadge = item.Buoi == "Chiều" ? "status-badge--warning" : (item.Buoi == "Tối" ? "status-badge--navy" : "status-badge--info");
     <div class="modal fade" id="roomModal_@entry.Id" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h6 class="modal-title fw-bold">Chi tiết phòng @item.MaPhong</h6>
+                    <div class="d-flex align-items-center gap-2">
+                        <h6 class="modal-title fw-bold mb-0">Chi tiết phòng</h6>
+                        <span class="tt-card-room m-0">@item.MaPhong</span>
+                    </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
                 </div>
                 <div class="modal-body small">
                     <div class="p-3 rounded-3 mb-3" style="background-color: var(--app-surface-alt); border: 1px solid var(--app-border);">
-                        <div class="fw-bold mb-1">@item.MonHoc</div>
-                        <div>@item.TenLop · @item.Ngay.ToString("dd/MM/yyyy") (@item.Buoi, @item.GioBatDau.ToString(@"hh\:mm") - @item.GioKetThuc.ToString(@"hh\:mm"))</div>
-                        <div class="text-muted">Giảng viên: @item.TenGiangVien</div>
+                        <div class="fw-bold mb-2" style="font-size: 1rem; color: var(--app-text); line-height: 1.35;">@item.MonHoc</div>
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <span class="text-muted">Lớp:</span>
+                            <span class="fw-bold px-2 py-1 rounded-2" style="background-color: var(--brand-navy-soft); color: var(--navy-outline);">@item.TenLop</span>
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                            <span class="status-badge status-badge--muted">
+                                <i class="bi bi-calendar3"></i> @item.Ngay.ToString("dd/MM/yyyy")
+                            </span>
+                            <span class="status-badge @buoiBadge">
+                                <i class="bi bi-clock-fill"></i> @item.Buoi · @item.GioBatDau.ToString(@"hh\:mm") – @item.GioKetThuc.ToString(@"hh\:mm")
+                            </span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 pt-2 mt-2" style="border-top: 1px dashed var(--app-border);">
+                            <i class="bi bi-person-fill text-muted"></i>
+                            <span class="text-muted">Giảng viên:</span>
+                            <strong style="color: var(--app-text);">@item.TenGiangVien</strong>
+                        </div>
                         @if (!string.IsNullOrWhiteSpace(item.GhiChu))
                         {
-                            <div class="text-muted mt-1">Ghi chú: @item.GhiChu</div>
+                            <div class="d-flex align-items-center gap-2 mt-2 p-2 rounded-2" style="background-color: rgba(239, 68, 68, 0.08); color: #DC2626;">
+                                <i class="bi bi-exclamation-circle-fill flex-shrink-0"></i>
+                                <span class="fw-semibold">@item.GhiChu</span>
+                            </div>
                         }
                     </div>
-                    <div class="mb-2"><strong>Tên phòng:</strong> @item.TenPhong</div>
-                    <div class="mb-2"><strong>Cơ sở:</strong> @(item.CoSo == "Dinhle" ? "Đinh lê" : item.CoSo)</div>
-                    <div class="mb-2"><strong>Sức chứa:</strong> @item.SucChua chỗ</div>
-                    @if (!string.IsNullOrWhiteSpace(item.MoTaPhong))
-                    {
-                        <div class="mb-3"><strong>Mô tả:</strong> @item.MoTaPhong</div>
-                    }
-                    <div class="fw-semibold mb-2">Trang thiết bị hiện có:</div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <div class="p-2 rounded-2 h-100" style="border: 1px solid var(--app-border);">
+                                <div class="text-muted" style="font-size: 0.72rem;">Tên phòng</div>
+                                <div class="fw-bold" style="color: var(--app-text);">@item.TenPhong</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 rounded-2 h-100" style="border: 1px solid var(--app-border);">
+                                <div class="text-muted" style="font-size: 0.72rem;">Cơ sở</div>
+                                <div class="fw-bold" style="color: var(--app-text);">@(item.CoSo == "Dinhle" ? "Đinh lê" : item.CoSo)</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 rounded-2 h-100" style="border: 1px solid var(--app-border);">
+                                <div class="text-muted" style="font-size: 0.72rem;">Sức chứa</div>
+                                <div class="fw-bold" style="color: var(--app-text);">@item.SucChua chỗ</div>
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(item.MoTaPhong))
+                        {
+                            <div class="col-6">
+                                <div class="p-2 rounded-2 h-100" style="border: 1px solid var(--app-border);">
+                                    <div class="text-muted" style="font-size: 0.72rem;">Mô tả</div>
+                                    <div class="fw-semibold" style="color: var(--app-text);">@item.MoTaPhong</div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="fw-bold text-uppercase text-muted mb-2" style="font-size: 0.72rem; letter-spacing: 0.04em;">Trang thiết bị hiện có</div>
                     @if (item.ThietBis.Count == 0)
                     {
-                        <div class="text-muted">Chưa có thông tin trang thiết bị.</div>
+                        <div class="text-muted fst-italic">Chưa có thông tin trang thiết bị.</div>
                     }
                     else
                     {
@@ -467,7 +513,7 @@ else
                             @foreach (var tb in item.ThietBis)
                             {
                                 <li class="list-group-item px-0 bg-transparent d-flex justify-content-between align-items-center">
-                                    <span>@tb.TenThietBi (SL: @tb.SoLuong)</span>
+                                    <span class="fw-semibold">@tb.TenThietBi <span class="text-muted fw-normal">(SL: @tb.SoLuong)</span></span>
                                     @if (tb.TinhTrang == "Tot")
                                     {
                                         <span class="status-badge status-badge--success">Tốt</span>
