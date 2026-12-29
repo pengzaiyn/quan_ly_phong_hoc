@@ -17,7 +17,7 @@ public class TimetableController : Controller
         _db = db;
     }
 
-    public async Task<IActionResult> Index(DateTime? ngay, string? coSo, string? buoi, string? keyword, bool xemTatCa = false, string? cheDo = "tuan")
+    public async Task<IActionResult> Index(DateTime? ngay, string? coSo, string? buoi, string? keyword, bool xemTatCa = false, string? cheDo = "the")
     {
         var role = User.FindFirstValue(ClaimTypes.Role) ?? "";
         var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -37,7 +37,13 @@ public class TimetableController : Controller
                 (l.DangKyPhong != null && l.DangKyPhong.NguoiDangKyId == userId));
         }
 
-        var cheDoXem = cheDo == "ds" ? "ds" : "tuan";
+        var allowWeekGrid = role == "GiangVien" && !xemTatCa;
+        var cheDoXem = cheDo switch
+        {
+            "ds" => "ds",
+            "tuan" when allowWeekGrid => "tuan",
+            _ => "the"
+        };
         var today = DateTime.Today;
         var minDate = today.AddDays(-5);
         var maxDate = today.AddDays(1);
@@ -98,9 +104,11 @@ public class TimetableController : Controller
                 (l.PhongHoc != null && l.PhongHoc.MaPhong.Contains(k)));
         }
 
-        var lichList = cheDoXem == "tuan"
-            ? await lichQuery.OrderBy(l => l.NgayHoc).ThenBy(l => l.GioBatDau).ToListAsync()
-            : await lichQuery.OrderByDescending(l => l.NgayHoc).ThenBy(l => l.GioBatDau).ToListAsync();
+        var lichList = await lichQuery
+            .OrderBy(l => l.NgayHoc)
+            .ThenBy(l => l.GioBatDau)
+            .ThenBy(l => l.PhongHoc != null ? l.PhongHoc.MaPhong : "")
+            .ToListAsync();
 
         var items = lichList.Select(l => new TimetableItemViewModel
         {

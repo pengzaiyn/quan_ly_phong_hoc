@@ -2,7 +2,9 @@
 @{
     var role = ViewBag.Role as string ?? "";
     var xemTatCa = ViewBag.XemTatCa is bool b && b;
-    var cheDo = ViewBag.CheDo as string ?? "tuan";
+    var allowWeekGrid = role == "GiangVien" && !xemTatCa;
+    var cheDo = ViewBag.CheDo as string ?? "the";
+    var selectedBuoi = ViewBag.Buoi as string ?? "";
     var tuanBatDau = ViewBag.TuanBatDau is DateTime d1 ? d1.Date : DateTime.Today;
     var tuanKetThuc = ViewBag.TuanKetThuc is DateTime d2 ? d2.Date : tuanBatDau.AddDays(6);
     var today = DateTime.Today;
@@ -39,7 +41,7 @@
             }
             else
             {
-                <span>Hiển thị dạng danh sách lịch học</span>
+                <span>Ngày <strong>@selectedDate.ToString("dd/MM/yyyy")</strong> · <strong>@items.Count</strong> lớp học</span>
             }
         </p>
     </div>
@@ -47,7 +49,7 @@
         @if (role == "GiangVien")
         {
             <a asp-action="Index"
-               asp-route-cheDo="@cheDo"
+               asp-route-cheDo="@(xemTatCa ? cheDo : "the")"
                asp-route-ngay="@ViewBag.Ngay"
                asp-route-coSo="@ViewBag.CoSo"
                asp-route-buoi="@ViewBag.Buoi"
@@ -60,14 +62,14 @@
         }
         <div class="btn-group btn-group-sm" role="group">
             <a asp-action="Index"
-               asp-route-cheDo="tuan"
+               asp-route-cheDo="the"
                asp-route-ngay="@ViewBag.Ngay"
                asp-route-coSo="@ViewBag.CoSo"
                asp-route-buoi="@ViewBag.Buoi"
                asp-route-keyword="@ViewBag.Keyword"
                asp-route-xemTatCa="@xemTatCa"
-               class="btn @(cheDo == "tuan" ? "btn-primary" : "btn-outline-secondary")">
-                <i class="bi bi-calendar3-week me-1"></i> Lưới tuần
+               class="btn @(cheDo == "the" ? "btn-primary" : "btn-outline-secondary")">
+                <i class="bi bi-grid-3x3-gap me-1"></i> Lưới thẻ
             </a>
             <a asp-action="Index"
                asp-route-cheDo="ds"
@@ -79,6 +81,19 @@
                class="btn @(cheDo == "ds" ? "btn-primary" : "btn-outline-secondary")">
                 <i class="bi bi-list-ul me-1"></i> Danh sách
             </a>
+            @if (allowWeekGrid)
+            {
+                <a asp-action="Index"
+                   asp-route-cheDo="tuan"
+                   asp-route-ngay="@ViewBag.Ngay"
+                   asp-route-coSo="@ViewBag.CoSo"
+                   asp-route-buoi="@ViewBag.Buoi"
+                   asp-route-keyword="@ViewBag.Keyword"
+                   asp-route-xemTatCa="@xemTatCa"
+                   class="btn @(cheDo == "tuan" ? "btn-primary" : "btn-outline-secondary")">
+                    <i class="bi bi-calendar3-week me-1"></i> Lưới tuần
+                </a>
+            }
         </div>
     </div>
 </div>
@@ -166,13 +181,74 @@
         }
     </div>
     <div class="d-flex flex-wrap justify-content-center gap-2 mt-3 small">
-        <span class="status-badge status-badge--info">Sáng</span>
-        <span class="status-badge status-badge--warning">Chiều</span>
-        <span class="status-badge status-badge--navy">Tối</span>
+        <a asp-action="Index" asp-route-cheDo="@cheDo" asp-route-ngay="@selectedDate.ToString("yyyy-MM-dd")" asp-route-coSo="@ViewBag.CoSo" asp-route-buoi="@(selectedBuoi == "Sáng" ? "" : "Sáng")" asp-route-keyword="@ViewBag.Keyword" asp-route-xemTatCa="@xemTatCa" class="status-badge status-badge--info session-pill-link @(selectedBuoi == "Sáng" ? "is-active" : "")">Sáng</a>
+        <a asp-action="Index" asp-route-cheDo="@cheDo" asp-route-ngay="@selectedDate.ToString("yyyy-MM-dd")" asp-route-coSo="@ViewBag.CoSo" asp-route-buoi="@(selectedBuoi == "Chiều" ? "" : "Chiều")" asp-route-keyword="@ViewBag.Keyword" asp-route-xemTatCa="@xemTatCa" class="status-badge status-badge--warning session-pill-link @(selectedBuoi == "Chiều" ? "is-active" : "")">Chiều</a>
+        <a asp-action="Index" asp-route-cheDo="@cheDo" asp-route-ngay="@selectedDate.ToString("yyyy-MM-dd")" asp-route-coSo="@ViewBag.CoSo" asp-route-buoi="@(selectedBuoi == "Tối" ? "" : "Tối")" asp-route-keyword="@ViewBag.Keyword" asp-route-xemTatCa="@xemTatCa" class="status-badge status-badge--navy session-pill-link @(selectedBuoi == "Tối" ? "is-active" : "")">Tối</a>
     </div>
 </div>
 
-@if (cheDo == "tuan")
+@if (cheDo == "the")
+{
+    if (!indexedItems.Any())
+    {
+        <div class="card-clean">
+            <div class="empty-state">
+                <i class="bi bi-calendar-x"></i>
+                <div class="empty-state-title">Không tìm thấy lịch học phù hợp trong ngày @selectedDate.ToString("dd/MM/yyyy")</div>
+                <div class="small">Thử chọn ngày khác trên thanh 7 ngày hoặc đặt lại bộ lọc.</div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="u449-wrap u449-wrap--top" data-u449 hidden>
+            <div class="u449-meta" data-u449-meta></div>
+            <nav class="u449-nav" aria-label="Phân trang danh sách lớp học">
+                <button type="button" class="u449-ar u449-pv" aria-label="Trang trước">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" /></svg>
+                </button>
+                <div class="u449-sl" data-u449-slots>
+                    <span class="u449-pill" aria-hidden="true"></span>
+                </div>
+                <button type="button" class="u449-ar u449-nx" aria-label="Trang sau">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+                </button>
+            </nav>
+            <p class="u449-live" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="tt-cards-grid" data-paged-grid data-page-size="18" data-page-label="lớp học">
+            @foreach (var entry in indexedItems)
+            {
+                var item = entry.Item;
+                var css = item.Buoi == "Chiều" ? "tt-chieu" : (item.Buoi == "Tối" ? "tt-toi" : "tt-sang");
+                var coSoText = item.CoSo == "Dinhle" ? "Đinh lê" : item.CoSo;
+                <button type="button" class="tt-card @css" data-paged-item data-bs-toggle="modal" data-bs-target="#roomModal_@entry.Id">
+                    <div class="tt-card-body">
+                        <div class="tt-card-left">
+                            <span class="tt-card-time">@item.GioBatDau.ToString(@"hh\:mm") - @item.GioKetThuc.ToString(@"hh\:mm")</span>
+                            <div class="tt-card-class" title="@item.TenLop">@item.TenLop</div>
+                            <div class="tt-card-subject" title="@item.MonHoc">@item.MonHoc</div>
+                        </div>
+                        <div class="tt-card-right">
+                            <div class="tt-card-teacher" title="@item.TenGiangVien"><i class="bi bi-person-fill"></i><span>@item.TenGiangVien</span></div>
+                            <div class="tt-card-campus" title="@coSoText"><i class="bi bi-geo-alt-fill"></i><span>@coSoText</span></div>
+                            <span class="tt-card-room" title="@item.MaPhong">@item.MaPhong</span>
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(item.GhiChu))
+                    {
+                        <div class="tt-card-note" title="@item.GhiChu">
+                            <i class="bi bi-exclamation-circle-fill"></i>
+                            <span>@item.GhiChu</span>
+                        </div>
+                    }
+                </button>
+            }
+        </div>
+    }
+}
+else if (cheDo == "tuan")
 {
 
     <div class="tt-grid-wrap d-none d-md-block">
