@@ -66,6 +66,7 @@ document.addEventListener('click', function (e) {
 
     var items = Array.prototype.slice.call(grid.querySelectorAll('[data-paged-item]'));
     var pageSize = parseInt(grid.getAttribute('data-page-size') || '6', 10);
+    var pageLabel = grid.getAttribute('data-page-label') || 'phòng trống';
     var totalItems = items.length;
     var totalPages = Math.ceil(totalItems / pageSize);
     if (totalPages <= 1) {
@@ -112,7 +113,7 @@ document.addEventListener('click', function (e) {
         if (meta) {
             var showFrom = start + 1;
             var showTo = Math.min(end, totalItems);
-            meta.textContent = 'Hiển thị ' + showFrom + '–' + showTo + ' / ' + totalItems + ' phòng trống';
+            meta.textContent = 'Hiển thị ' + showFrom + '–' + showTo + ' / ' + totalItems + ' ' + pageLabel;
         }
     }
 

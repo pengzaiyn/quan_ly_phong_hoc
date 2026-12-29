@@ -8,9 +8,14 @@
         <h2 class="page-header-title">Quản lý người dùng</h2>
         <p class="page-header-sub">Danh sách tài khoản Quản trị viên và Giảng viên</p>
     </div>
-    <a asp-action="Create" class="btn btn-primary btn-sm">
-        <i class="bi bi-plus-lg me-1"></i> Thêm người dùng
-    </a>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-navy btn-sm" data-bs-toggle="modal" data-bs-target="#importUsersModal">
+            <i class="bi bi-upload me-1"></i> Import CSV
+        </button>
+        <a asp-action="Create" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg me-1"></i> Thêm người dùng
+        </a>
+    </div>
 </div>
 
 <div class="filter-bar">
@@ -42,6 +47,25 @@
     </form>
 </div>
 
+@if (Model.Any())
+{
+    <div class="u449-wrap u449-wrap--top" data-u449 hidden>
+        <div class="u449-meta" data-u449-meta></div>
+        <nav class="u449-nav" aria-label="Phân trang danh sách người dùng">
+            <button type="button" class="u449-ar u449-pv" aria-label="Trang trước">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" /></svg>
+            </button>
+            <div class="u449-sl" data-u449-slots>
+                <span class="u449-pill" aria-hidden="true"></span>
+            </div>
+            <button type="button" class="u449-ar u449-nx" aria-label="Trang sau">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+            </button>
+        </nav>
+        <p class="u449-live" role="status" aria-live="polite"></p>
+    </div>
+}
+
 <div class="card-clean overflow-hidden">
     <div class="table-responsive">
         <table class="table table-app align-middle">
@@ -55,7 +79,7 @@
                     <th class="text-end">Thao tác</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody data-paged-grid data-page-size="15" data-page-label="tài khoản">
                 @if (!Model.Any())
                 {
                     <tr>
@@ -72,7 +96,7 @@
                 {
                     foreach (var u in Model)
                     {
-                        <tr>
+                        <tr data-paged-item>
                             <td class="fw-semibold">@u.MaSo</td>
                             <td>@u.HoTen</td>
                             <td class="text-muted small">@u.Email</td>
@@ -119,5 +143,42 @@
                 }
             </tbody>
         </table>
+    </div>
+</div>
+
+<div class="modal fade" id="importUsersModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form asp-action="ImportCsv" method="post" enctype="multipart/form-data">
+                <div class="modal-header">
+                    <h6 class="modal-title fw-bold d-flex align-items-center gap-2">
+                        <i class="bi bi-file-earmark-spreadsheet text-primary"></i> Import danh sách giảng viên (CSV)
+                    </h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="small text-muted mb-3">
+                        Định dạng cột đúng theo file mẫu: <code>STT, Họ và tên, Giới tính, Ngày sinh, Email</code> (lưu dưới dạng <strong>CSV UTF-8</strong> từ Excel). Hệ thống tự sinh mã <code>GVxxx</code> và bỏ qua email đã tồn tại.
+                    </div>
+                    <div class="mb-3">
+                        <a asp-action="DownloadImportTemplate" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-download me-1"></i> Tải file mẫu CSV
+                        </a>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small">Chọn file CSV *</label>
+                        <input type="file" name="csvFile" accept=".csv,text/csv" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="mb-1">
+                        <label class="form-label small">Mật khẩu mặc định cho tài khoản mới</label>
+                        <input type="text" name="defaultPassword" value="123456" minlength="6" class="form-control form-control-sm" required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-upload me-1"></i> Bắt đầu Import</button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
