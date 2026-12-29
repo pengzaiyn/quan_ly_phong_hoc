@@ -1921,3 +1921,124 @@ body {
     }
 }
 
+.skel-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    background-color: var(--app-bg);
+    padding: 24px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+}
+
+.app-content {
+    position: relative;
+}
+
+.skel-overlay.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.skel-block {
+    border-radius: 8px;
+    background: linear-gradient(90deg, #e5e9f0 25%, #f1f4f8 50%, #e5e9f0 75%);
+    background-size: 200% 100%;
+    animation: skel-shimmer 1.3s ease-in-out infinite;
+}
+
+[data-bs-theme="dark"] .skel-block {
+    background: linear-gradient(90deg, #1e293b 25%, #2a394f 50%, #1e293b 75%);
+    background-size: 200% 100%;
+}
+
+@keyframes skel-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.skel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.skel-filter {
+    background-color: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 18px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.skel-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.skel-card {
+    background-color: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.skel-table {
+    background-color: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.skel-row {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr 1fr 0.8fr 0.9fr;
+    gap: 14px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--app-border);
+}
+
+.skel-row:last-child {
+    border-bottom: 0;
+}
+
+@media (max-width: 1199.98px) {
+    .skel-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .skel-filter {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767.98px) {
+    .skel-overlay {
+        padding: 16px;
+    }
+    .skel-cards {
+        grid-template-columns: 1fr;
+    }
+    .skel-row {
+        grid-template-columns: 1fr 1fr 0.7fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skel-block {
+        animation: none !important;
+    }
+}
+
