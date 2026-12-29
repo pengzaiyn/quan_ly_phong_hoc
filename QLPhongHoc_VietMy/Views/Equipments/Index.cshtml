@@ -96,6 +96,22 @@
                             <td class="text-muted small">@(t.GhiChu ?? "--")</td>
                             <td class="text-muted small">@t.NgayCapNhat.ToString("dd/MM/yyyy")</td>
                             <td class="text-end text-nowrap">
+                                @if (t.TinhTrang != "Tot")
+                                {
+                                    var coSoText = t.PhongHoc?.CoSo == "Dinhle" ? "Đinh lê" : (t.PhongHoc?.CoSo ?? "");
+                                    <button type="button"
+                                            class="btn btn-outline-warning btn-sm"
+                                            data-repair-trigger
+                                            data-equip-id="@t.Id"
+                                            data-equip-name="@t.TenThietBi"
+                                            data-equip-qty="@t.SoLuong"
+                                            data-equip-status="@t.TinhTrang"
+                                            data-equip-note="@(t.GhiChu ?? "")"
+                                            data-room-code="@(t.PhongHoc?.MaPhong ?? "")"
+                                            data-room-campus="@coSoText">
+                                        <i class="bi bi-wrench-adjustable me-1"></i> Gọi thợ sửa
+                                    </button>
+                                }
                                 <a asp-action="Edit" asp-route-id="@t.Id" class="btn btn-outline-navy btn-sm">
                                     <i class="bi bi-pencil me-1"></i> Sửa
                                 </a>
@@ -116,3 +132,5 @@
         </table>
     </div>
 </div>
+
+<partial name="_RepairContactModal" />

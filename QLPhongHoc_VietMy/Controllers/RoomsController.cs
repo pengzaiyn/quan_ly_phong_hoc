@@ -40,6 +40,9 @@ public class RoomsController : Controller
         return View(rooms);
     }
 
+    private static readonly HashSet<string> ValidCampuses = new() { "Phúc diễn", "Dinhle", "Cầu Giấy", "Online" };
+    private static readonly HashSet<string> ValidRoomStatuses = new() { "HoatDong", "BaoTri", "NgungHoatDong" };
+
     [HttpGet]
     public IActionResult Create()
     {
@@ -52,10 +55,17 @@ public class RoomsController : Controller
     {
         model.MaPhong = model.MaPhong?.Trim() ?? string.Empty;
         model.TenPhong = model.TenPhong?.Trim() ?? string.Empty;
+        model.LoaiPhong = model.LoaiPhong?.Trim() ?? string.Empty;
         model.MoTa = model.MoTa?.Trim();
 
         ModelState.Clear();
         TryValidateModel(model);
+
+        if (!ValidCampuses.Contains(model.CoSo))
+            ModelState.AddModelError(nameof(PhongHoc.CoSo), "Cơ sở không hợp lệ.");
+
+        if (!ValidRoomStatuses.Contains(model.TrangThai))
+            ModelState.AddModelError(nameof(PhongHoc.TrangThai), "Trạng thái phòng không hợp lệ.");
 
         if (await _db.PhongHocs.AnyAsync(p => p.MaPhong == model.MaPhong))
             ModelState.AddModelError(nameof(PhongHoc.MaPhong), "Mã phòng đã tồn tại.");
@@ -85,10 +95,17 @@ public class RoomsController : Controller
 
         model.MaPhong = model.MaPhong?.Trim() ?? string.Empty;
         model.TenPhong = model.TenPhong?.Trim() ?? string.Empty;
+        model.LoaiPhong = model.LoaiPhong?.Trim() ?? string.Empty;
         model.MoTa = model.MoTa?.Trim();
 
         ModelState.Clear();
         TryValidateModel(model);
+
+        if (!ValidCampuses.Contains(model.CoSo))
+            ModelState.AddModelError(nameof(PhongHoc.CoSo), "Cơ sở không hợp lệ.");
+
+        if (!ValidRoomStatuses.Contains(model.TrangThai))
+            ModelState.AddModelError(nameof(PhongHoc.TrangThai), "Trạng thái phòng không hợp lệ.");
 
         if (await _db.PhongHocs.AnyAsync(p => p.Id != id && p.MaPhong == model.MaPhong))
             ModelState.AddModelError(nameof(PhongHoc.MaPhong), "Mã phòng đã được phòng khác sử dụng.");

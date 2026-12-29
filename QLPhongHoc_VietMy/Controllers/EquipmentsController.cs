@@ -34,6 +34,8 @@ public class EquipmentsController : Controller
         return View(items);
     }
 
+    private static readonly HashSet<string> ValidStatuses = new() { "Tot", "DangSuaChua", "Hong" };
+
     [HttpGet]
     public async Task<IActionResult> Create(int? phongHocId)
     {
@@ -45,8 +47,17 @@ public class EquipmentsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(TrangThietBi model)
     {
-        if (model.PhongHocId <= 0)
-            ModelState.AddModelError(nameof(TrangThietBi.PhongHocId), "Vui lòng chọn phòng học.");
+        model.TenThietBi = model.TenThietBi?.Trim() ?? string.Empty;
+        model.GhiChu = model.GhiChu?.Trim();
+
+        ModelState.Clear();
+        TryValidateModel(model);
+
+        if (model.PhongHocId <= 0 || !await _db.PhongHocs.AnyAsync(p => p.Id == model.PhongHocId))
+            ModelState.AddModelError(nameof(TrangThietBi.PhongHocId), "Vui lòng chọn phòng học hợp lệ.");
+
+        if (!ValidStatuses.Contains(model.TinhTrang))
+            ModelState.AddModelError(nameof(TrangThietBi.TinhTrang), "Tình trạng thiết bị không hợp lệ.");
 
         if (!ModelState.IsValid)
         {
@@ -77,6 +88,18 @@ public class EquipmentsController : Controller
     public async Task<IActionResult> Edit(int id, TrangThietBi model)
     {
         if (id != model.Id) return BadRequest();
+
+        model.TenThietBi = model.TenThietBi?.Trim() ?? string.Empty;
+        model.GhiChu = model.GhiChu?.Trim();
+
+        ModelState.Clear();
+        TryValidateModel(model);
+
+        if (model.PhongHocId <= 0 || !await _db.PhongHocs.AnyAsync(p => p.Id == model.PhongHocId))
+            ModelState.AddModelError(nameof(TrangThietBi.PhongHocId), "Vui lòng chọn phòng học hợp lệ.");
+
+        if (!ValidStatuses.Contains(model.TinhTrang))
+            ModelState.AddModelError(nameof(TrangThietBi.TinhTrang), "Tình trạng thiết bị không hợp lệ.");
 
         if (!ModelState.IsValid)
         {
@@ -112,5 +135,32 @@ public class EquipmentsController : Controller
 
         TempData["Success"] = "Đã xóa thiết bị.";
         return RedirectToAction(nameof(Index), new { phongHocId = phongId });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> MarkRepairing(int id, string? ghiChu, string? returnUrl)
+    {
+        var item = await _db.TrangThietBis
+            .Include(t => t.PhongHoc)
+            .FirstOrDefaultAsync(t => t.Id == id);
+        if (item == null) return NotFound();
+
+        var cleanNote = ghiChu?.Trim();
+        if (!string.IsNullOrEmpty(cleanNote))
+        {
+            item.GhiChu = cleanNote.Length > 255 ? cleanNote[..255] : cleanNote;
+        }
+
+        item.TinhTrang = "DangSuaChua";
+        item.NgayCapNhat = DateTime.Now;
+        await _db.SaveChangesAsync();
+
+        TempData["Success"] = $"Đã ghi nhận gọi thợ cho thiết bị {item.TenThietBi} ({item.PhongHoc?.MaPhong}) và cập nhật sang trạng thái Đang sửa chữa.";
+
+        if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
+            return Redirect(returnUrl);
+
+        return RedirectToAction(nameof(Index), new { phongHocId = item.PhongHocId });
     }
 }
