@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using QLPhongHoc_VietMy.Data;
 using QLPhongHoc_VietMy.Models;
+using QLPhongHoc_VietMy.Services;
 
 namespace QLPhongHoc_VietMy.Controllers;
 
@@ -10,10 +11,12 @@ namespace QLPhongHoc_VietMy.Controllers;
 public class RoomsController : Controller
 {
     private readonly ApplicationDbContext _db;
+    private readonly VietMyScheduleSyncService _syncService;
 
-    public RoomsController(ApplicationDbContext db)
+    public RoomsController(ApplicationDbContext db, VietMyScheduleSyncService syncService)
     {
         _db = db;
+        _syncService = syncService;
     }
 
     public async Task<IActionResult> Index(string? keyword, string? coSo, string? trangThai)
@@ -142,6 +145,34 @@ public class RoomsController : Controller
         TempData["Success"] = room.TrangThai == "HoatDong"
             ? $"Đã mở lại phòng {room.MaPhong}."
             : $"Đã chuyển phòng {room.MaPhong} sang trạng thái Bảo trì.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SyncFromSchool()
+    {
+        var result = await _syncService.SyncRoomsOnlyAsync();
+
+        if (result.NewRoomsAdded > 0)
+        {
+            var preview = string.Join(", ", result.AddedRoomCodes.Take(10));
+            if (result.AddedRoomCodes.Count > 10)
+                preview += ", ...";
+            var skipNote = result.RoomsSkipped > 0 ? $" (đã bỏ qua {result.RoomsSkipped} phòng đã tồn tại)." : ".";
+            var errNote = result.Errors.Count > 0 ? $" Lưu ý {result.Errors.Count} ngày lỗi mạng." : "";
+            TempData["Success"] = $"Đã thêm mới {result.NewRoomsAdded} phòng từ web trường: {preview}{skipNote}{errNote}";
+        }
+        else if (result.Errors.Count > 0 && result.DatesSynced == 0)
+        {
+            TempData["Error"] = $"Không thể đồng bộ phòng học từ web trường: {string.Join("; ", result.Errors.Take(2))}";
+        }
+        else
+        {
+            var errNote = result.Errors.Count > 0 ? $" (lưu ý {result.Errors.Count} ngày lỗi mạng)" : "";
+            TempData["Success"] = $"Không có phòng mới — {result.RoomsSkipped} phòng trên web trường đều đã có sẵn trong hệ thống{errNote}.";
+        }
+
         return RedirectToAction(nameof(Index));
     }
 }
