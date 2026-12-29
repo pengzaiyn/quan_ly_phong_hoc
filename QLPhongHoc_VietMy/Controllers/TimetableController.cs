@@ -171,7 +171,8 @@ public class TimetableController : Controller
     {
         var targetDate = (ngay ?? DateTime.Today).Date;
         var selectedBuoi = string.IsNullOrWhiteSpace(buoi) ? "Sáng" : buoi;
-        var start = TimeSpan.TryParse(gioBatDau, out var s) ? s : selectedBuoi switch
+        var hasStart = TimeSpan.TryParse(gioBatDau, out var s);
+        var start = hasStart ? s : selectedBuoi switch
         {
             "Chiều" => new TimeSpan(13, 0, 0),
             "Tối" => new TimeSpan(18, 30, 0),
@@ -183,6 +184,10 @@ public class TimetableController : Controller
             "Tối" => new TimeSpan(21, 30, 0),
             _ => new TimeSpan(11, 30, 0)
         };
+        if (hasStart)
+        {
+            selectedBuoi = start.TotalHours < 12 ? "Sáng" : (start.TotalHours < 17.5 ? "Chiều" : "Tối");
+        }
 
         ViewBag.Ngay = targetDate.ToString("yyyy-MM-dd");
         ViewBag.Buoi = selectedBuoi;

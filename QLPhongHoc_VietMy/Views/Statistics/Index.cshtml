@@ -106,13 +106,14 @@
                     <th>Số lượng</th>
                     <th>Tình trạng</th>
                     <th>Ghi chú</th>
+                    <th class="text-end">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
                 @if (Model.DanhSachThietBiSuCo.Count == 0)
                 {
                     <tr>
-                        <td colspan="5">
+                        <td colspan="6">
                             <div class="empty-state py-4">
                                 <i class="bi bi-check-circle text-success"></i>
                                 <div class="empty-state-title">Tất cả trang thiết bị đều đang hoạt động tốt</div>
@@ -124,6 +125,7 @@
                 {
                     foreach (var tb in Model.DanhSachThietBiSuCo)
                     {
+                        var coSoTb = tb.PhongHoc?.CoSo == "Dinhle" ? "Đinh lê" : (tb.PhongHoc?.CoSo ?? "");
                         <tr>
                             <td class="fw-semibold">@tb.PhongHoc?.MaPhong</td>
                             <td>@tb.TenThietBi</td>
@@ -139,6 +141,20 @@
                                 }
                             </td>
                             <td class="text-muted small">@(tb.GhiChu ?? "--")</td>
+                            <td class="text-end text-nowrap">
+                                <button type="button"
+                                        class="btn btn-outline-warning btn-sm"
+                                        data-repair-trigger
+                                        data-equip-id="@tb.Id"
+                                        data-equip-name="@tb.TenThietBi"
+                                        data-equip-qty="@tb.SoLuong"
+                                        data-equip-status="@tb.TinhTrang"
+                                        data-equip-note="@(tb.GhiChu ?? "")"
+                                        data-room-code="@(tb.PhongHoc?.MaPhong ?? "")"
+                                        data-room-campus="@coSoTb">
+                                    <i class="bi bi-wrench-adjustable me-1"></i> Gọi thợ sửa
+                                </button>
+                            </td>
                         </tr>
                     }
                 }
@@ -146,6 +162,8 @@
         </table>
     </div>
 </div>
+
+<partial name="_RepairContactModal" />
 
 @section Scripts {
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>

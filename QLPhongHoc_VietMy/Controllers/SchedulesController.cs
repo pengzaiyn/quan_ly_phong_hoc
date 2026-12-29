@@ -17,9 +17,20 @@ public class SchedulesController : Controller
         _db = db;
     }
 
-    private async Task LoadDropdownsAsync()
+    private static string ResolveBuoi(TimeSpan start)
     {
-        ViewBag.PhongHocs = await _db.PhongHocs
+        if (start.TotalHours < 12) return "Sáng";
+        if (start.TotalHours < 17.5) return "Chiều";
+        return "Tối";
+    }
+
+    private async Task LoadDropdownsAsync(int? includeRoomId = null, bool activeOnly = false)
+    {
+        var roomQuery = _db.PhongHocs.AsQueryable();
+        if (activeOnly)
+            roomQuery = roomQuery.Where(p => p.TrangThai == "HoatDong" || (includeRoomId.HasValue && p.Id == includeRoomId.Value));
+
+        ViewBag.PhongHocs = await roomQuery
             .OrderBy(p => p.CoSo)
             .ThenBy(p => p.MaPhong)
             .ToListAsync();
@@ -110,7 +121,7 @@ public class SchedulesController : Controller
     [HttpGet]
     public async Task<IActionResult> Create()
     {
-        await LoadDropdownsAsync();
+        await LoadDropdownsAsync(activeOnly: true);
         return View(new LichPhong
         {
             NgayHoc = DateTime.Today,
@@ -124,13 +135,14 @@ public class SchedulesController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(LichPhong model)
     {
+        model.Buoi = ResolveBuoi(model.GioBatDau);
         var error = await ValidateConflictAsync(model);
         if (error != null)
             ModelState.AddModelError("", error);
 
         if (!ModelState.IsValid)
         {
-            await LoadDropdownsAsync();
+            await LoadDropdownsAsync(model.PhongHocId, activeOnly: true);
             return View(model);
         }
 
@@ -141,6 +153,7 @@ public class SchedulesController : Controller
         model.TenGiangVien = model.TenGiangVien.Trim();
         model.TenLop = model.TenLop.Trim();
         model.MonHoc = model.MonHoc.Trim();
+        model.GhiChu = model.GhiChu?.Trim();
         model.NgayHoc = model.NgayHoc.Date;
         model.NgayTao = DateTime.Now;
         _db.LichPhongs.Add(model);
@@ -156,7 +169,7 @@ public class SchedulesController : Controller
         var item = await _db.LichPhongs.FindAsync(id);
         if (item == null) return NotFound();
 
-        await LoadDropdownsAsync();
+        await LoadDropdownsAsync(item.PhongHocId, activeOnly: true);
         return View(item);
     }
 
@@ -166,13 +179,14 @@ public class SchedulesController : Controller
     {
         if (id != model.Id) return BadRequest();
 
+        model.Buoi = ResolveBuoi(model.GioBatDau);
         var error = await ValidateConflictAsync(model, id);
         if (error != null)
             ModelState.AddModelError("", error);
 
         if (!ModelState.IsValid)
         {
-            await LoadDropdownsAsync();
+            await LoadDropdownsAsync(model.PhongHocId, activeOnly: true);
             return View(model);
         }
 

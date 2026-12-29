@@ -41,7 +41,8 @@
                 <select asp-for="PhongHocId" class="form-select" required>
                     @foreach (var p in phongs)
                     {
-                        <option value="@p.Id">@p.MaPhong (@(p.CoSo == "Dinhle" ? "Đinh lê" : p.CoSo))</option>
+                        var statusNote = p.TrangThai != "HoatDong" ? " - Đang bảo trì" : "";
+                        <option value="@p.Id">@p.MaPhong (@(p.CoSo == "Dinhle" ? "Đinh lê" : p.CoSo))@statusNote</option>
                     }
                 </select>
             </div>
