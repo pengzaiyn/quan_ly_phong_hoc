@@ -1,4 +1,6 @@
 using System.Security.Claims;
+using System.Text;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -170,6 +172,141 @@ public class UsersController : Controller
             ? $"Đã mở khóa tài khoản {user.HoTen}."
             : $"Đã khóa tài khoản {user.HoTen}.";
         return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet]
+    public IActionResult DownloadImportTemplate()
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("STT,Họ và tên,Giới tính,Ngày sinh,Email");
+        sb.AppendLine("1,Phạm Xuân Mạnh,Nam,01/01/1990,manhpx@caodangvietmy.edu.vn");
+
+        var preamble = Encoding.UTF8.GetPreamble();
+        var body = Encoding.UTF8.GetBytes(sb.ToString());
+        var bytes = new byte[preamble.Length + body.Length];
+        Buffer.BlockCopy(preamble, 0, bytes, 0, preamble.Length);
+        Buffer.BlockCopy(body, 0, bytes, preamble.Length, body.Length);
+        return File(bytes, "text/csv; charset=utf-8", "mau-import-giang-vien.csv");
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ImportCsv(IFormFile? csvFile, string? defaultPassword)
+    {
+        if (csvFile == null || csvFile.Length == 0)
+        {
+            TempData["Error"] = "Vui lòng chọn file CSV theo mẫu để nhập danh sách giảng viên.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var password = string.IsNullOrWhiteSpace(defaultPassword) ? "123456" : defaultPassword.Trim();
+        if (password.Length < 6)
+        {
+            TempData["Error"] = "Mật khẩu mặc định phải có ít nhất 6 ký tự.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var existingEmails = (await _db.NguoiDungs.Select(u => u.Email.ToLower()).ToListAsync()).ToHashSet();
+        var existingCodes = await _db.NguoiDungs.Where(u => u.MaSo.StartsWith("GV")).Select(u => u.MaSo).ToListAsync();
+        var nextNum = 1;
+        foreach (var code in existingCodes)
+        {
+            var m = Regex.Match(code, @"^GV(\d+)$", RegexOptions.IgnoreCase);
+            if (m.Success && int.TryParse(m.Groups[1].Value, out var n) && n >= nextNum)
+                nextNum = n + 1;
+        }
+
+        var added = 0;
+        var skipped = 0;
+        using var reader = new StreamReader(csvFile.OpenReadStream(), Encoding.UTF8, true);
+        var lineIndex = 0;
+        while (!reader.EndOfStream)
+        {
+            var line = await reader.ReadLineAsync();
+            if (string.IsNullOrWhiteSpace(line)) continue;
+            lineIndex++;
+            if (lineIndex == 1 && (line.Contains("Họ và tên", StringComparison.OrdinalIgnoreCase) || line.Contains("Email", StringComparison.OrdinalIgnoreCase)))
+                continue;
+
+            var cols = ParseCsvLine(line);
+            if (cols.Count < 5)
+            {
+                skipped++;
+                continue;
+            }
+
+            var hoTen = cols[1].Trim();
+            var email = cols[4].Trim();
+            if (string.IsNullOrWhiteSpace(hoTen) || string.IsNullOrWhiteSpace(email) || !email.Contains('@'))
+            {
+                skipped++;
+                continue;
+            }
+
+            if (!existingEmails.Add(email.ToLowerInvariant()))
+            {
+                skipped++;
+                continue;
+            }
+
+            var user = new NguoiDung
+            {
+                MaSo = $"GV{nextNum:D3}",
+                HoTen = hoTen.Length > 120 ? hoTen[..120] : hoTen,
+                Email = email.Length > 150 ? email[..150] : email,
+                VaiTro = "GiangVien",
+                TrangThai = true,
+                NgayTao = DateTime.Now
+            };
+            user.MatKhauHash = DbSeeder.HashPassword(user, password);
+            _db.NguoiDungs.Add(user);
+            nextNum++;
+            added++;
+        }
+
+        if (added > 0)
+            await _db.SaveChangesAsync();
+
+        if (added > 0)
+            TempData["Success"] = $"Đã import {added} giảng viên mới (bỏ qua {skipped} dòng trùng hoặc không hợp lệ). Mật khẩu mặc định: {password}.";
+        else
+            TempData["Error"] = $"Không có giảng viên mới nào được thêm (đã bỏ qua {skipped} dòng trùng hoặc không hợp lệ).";
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    private static List<string> ParseCsvLine(string line)
+    {
+        var result = new List<string>();
+        var current = new StringBuilder();
+        var inQuotes = false;
+        for (var i = 0; i < line.Length; i++)
+        {
+            var c = line[i];
+            if (c == '"')
+            {
+                if (inQuotes && i + 1 < line.Length && line[i + 1] == '"')
+                {
+                    current.Append('"');
+                    i++;
+                }
+                else
+                {
+                    inQuotes = !inQuotes;
+                }
+            }
+            else if (c == ',' && !inQuotes)
+            {
+                result.Add(current.ToString());
+                current.Clear();
+            }
+            else
+            {
+                current.Append(c);
+            }
+        }
+        result.Add(current.ToString());
+        return result;
     }
 }
 
